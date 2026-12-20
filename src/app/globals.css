@@ -512,6 +512,29 @@ p {
     linear-gradient(180deg, #f6f3ea 0%, #eef5f1 100%);
 }
 
+.forms-stack {
+  display: grid;
+  gap: 28px;
+}
+
+.form-block {
+  scroll-margin-top: 84px;
+}
+
+.form-block h3 {
+  font-size: clamp(1.4rem, 4vw, 1.8rem);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.form-block .muted {
+  margin-bottom: 14px;
+}
+
+.form-block .form-card {
+  margin-top: 0;
+}
+
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -803,8 +826,13 @@ th {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .cards.two {
+  .cards.two,
+  .cards.three-plain {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .cards.three-plain {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .form-grid.two {

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import {
   ENQUIRY_TYPES,
   EXPERIENCE_LEVELS,
@@ -8,7 +8,6 @@ import {
   SESSION_TIMES,
 } from "@/lib/constants";
 
-type Tab = "player" | "referrer";
 type FieldErrors = Record<string, string>;
 
 const emptyPlayer = {
@@ -35,42 +34,24 @@ const emptyReferrer = {
   website: "",
 };
 
-export function InterestForms({ initialTab = "player" }: { initialTab?: Tab }) {
-  const [tab, setTab] = useState<Tab>(initialTab);
-
-  useEffect(() => {
-    const syncFromHash = () => {
-      if (window.location.hash === "#refer") setTab("referrer");
-      if (window.location.hash === "#register") setTab("player");
-    };
-    syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
-  }, []);
-
+export function InterestForms() {
   return (
-    <div>
-      <div className="tabs" role="tablist" aria-label="Interest forms">
-        <button
-          className="tab"
-          type="button"
-          role="tab"
-          aria-selected={tab === "player"}
-          onClick={() => setTab("player")}
-        >
-          Player / parent interest
-        </button>
-        <button
-          className="tab"
-          type="button"
-          role="tab"
-          aria-selected={tab === "referrer"}
-          onClick={() => setTab("referrer")}
-        >
-          Refer / support us
-        </button>
-      </div>
-      {tab === "player" ? <PlayerForm /> : <ReferrerForm />}
+    <div className="forms-stack">
+      <section className="form-block" id="player-form" aria-labelledby="player-form-title">
+        <h3 id="player-form-title">Player / Parent Interest Form</h3>
+        <p className="muted">
+          For parents and carers registering a player aged 12–16.
+        </p>
+        <PlayerForm />
+      </section>
+      <section className="form-block" id="refer" aria-labelledby="referrer-form-title">
+        <h3 id="referrer-form-title">Referrer / Supporter Form</h3>
+        <p className="muted">
+          For schools, youth workers, local businesses, volunteers and other
+          supporters.
+        </p>
+        <ReferrerForm />
+      </section>
     </div>
   );
 }

@@ -7,9 +7,9 @@ const LINKS = [
   { href: "#how", label: "How it works" },
   { href: "#sessions", label: "Sessions" },
   { href: "#who", label: "Who it's for" },
-  { href: "#safeguarding", label: "Safeguarding" },
   { href: "#faq", label: "FAQ" },
-  { href: "#register", label: "Register" },
+  { href: "#register", label: "Player form" },
+  { href: "#refer", label: "Referrer form" },
 ];
 
 export function SiteHeader() {
