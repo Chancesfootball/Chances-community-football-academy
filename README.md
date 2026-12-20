@@ -4,7 +4,7 @@ Public website and interest forms for free weekly football training for 12–16s
 
 ## What this site does
 
-- Mobile-first public pages covering the programme, safeguarding and FAQs
+- Mobile-first public pages covering the programme and FAQs
 - Player / parent interest form
 - Referrer / community partner / supporter form
 - SQLite persistence for every submission
@@ -35,6 +35,16 @@ The site runs at [http://localhost:3000](http://localhost:3000). Admin is at [ht
 
 - `npm run dev` — start the development server
 - `npm run build` — production build
-- `npm start` — run the production server
+- `npm start` — run the production server on `0.0.0.0` and `PORT` (defaults to 3000)
+
+## Render
+
+Use the Node runtime.
+
+- Build command: `npm ci && npm run build`
+- Start command: `npm start`
+- Health check path: `/`
+
+Set `ADMIN_PASSWORD` and `SESSION_SECRET` in the Render dashboard. `DATABASE_PATH` is optional and defaults to `./data/chances.db`. SQLite is stored on the service disk, so attach a persistent disk if enquiries must survive redeploys.
 
 Public form `POST` endpoints stay open. Listing, updating or exporting submissions requires a valid admin session.

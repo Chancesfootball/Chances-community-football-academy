@@ -10,10 +10,14 @@ next-env.d.ts
 
 # env and secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 data/*.db
 data/*.db-journal
 data/*.db-wal
