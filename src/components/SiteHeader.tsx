@@ -5,6 +5,7 @@ import { BrandMark } from "./BrandMark";
 
 const LINKS = [
   { href: "#how", label: "How it works" },
+  { href: "#sessions", label: "Sessions" },
   { href: "#who", label: "Who it's for" },
   { href: "#safeguarding", label: "Safeguarding" },
   { href: "#faq", label: "FAQ" },

@@ -17,7 +17,7 @@ const nunito = Nunito_Sans({
 export const metadata: Metadata = {
   title: "Chances Community Football Academy | Free football in SE26 & SE20",
   description:
-    "Free weekly football training for 12–16s in Sydenham and Penge. Structured coaching, confidence and community — no fees, no barriers.",
+    "Free weekly football training for 12–16s in Sydenham and Penge. Structured 12-week blocks, qualified coaching, confidence and community — no fees, no barriers.",
   applicationName: "Chances Community Football Academy",
   robots: { index: true, follow: true },
   icons: { icon: "/favicon.svg" },

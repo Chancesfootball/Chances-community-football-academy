@@ -335,7 +335,9 @@ p {
 .steps,
 .cards,
 .cred-grid,
-.faq-list {
+.faq-list,
+.block-grid,
+.target-grid {
   display: grid;
   gap: 16px;
 }
@@ -373,10 +375,75 @@ p {
 
 .step h3,
 .card h3,
-.cred h3 {
+.cred h3,
+.session-panel h3,
+.targets-panel h3 {
   font-size: 1.35rem;
   text-transform: uppercase;
   margin-bottom: 8px;
+}
+
+.block-kicker,
+.session-time {
+  color: var(--pitch-mid);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  margin-bottom: 8px;
+}
+
+.session-panel,
+.targets-panel {
+  margin-top: 28px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+
+.session-plan {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: grid;
+  gap: 14px;
+}
+
+.session-plan li {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 12px;
+  align-items: start;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.session-index {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pitch);
+  color: var(--gold);
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.2rem;
+}
+
+.session-plan h4,
+.target-card h4 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.target-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
 }
 
 .muted {
@@ -724,6 +791,15 @@ th {
   .steps,
   .cards,
   .cred-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .block-grid,
+  .target-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .target-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 
