@@ -15,12 +15,14 @@ const nunito = Nunito_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Chances Community Football Academy | Free football in SE26 & SE20",
+  metadataBase: new URL(process.env.SITE_URL?.trim() || "https://chancesacademy.co.uk"),
+  title: "Chances Community Football Academy | Free weekly football coaching for 12–16s in Sydenham (SE26) and Penge/Anerley (SE20)",
   description:
-    "Free weekly 90-minute football sessions in structured 3-month blocks for players aged 12–16 in SE26 and SE20.",
+    "Chances Community Football Academy offers free weekly football coaching for ages 12–16 in Sydenham (SE26) and Penge/Anerley (SE20). Structured 3-month blocks, 90-minute sessions.",
   applicationName: "Chances Community Football Academy",
   robots: { index: true, follow: true },
   icons: { icon: "/favicon.svg" },
+  alternates: { canonical: "/" },
 };
 
 export default function RootLayout({

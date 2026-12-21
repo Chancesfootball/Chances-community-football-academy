@@ -1,4 +1,6 @@
 import { InterestForms, SupportForms } from "@/components/InterestForms";
+import { PrivacyNote } from "@/components/PrivacyNote";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
 const FAQS = [
@@ -218,6 +220,7 @@ export default function HomePage() {
             <p className="section-intro">
               Register a player, or refer someone to the academy.
             </p>
+            <PrivacyNote />
             <InterestForms />
           </div>
         </section>
@@ -229,26 +232,13 @@ export default function HomePage() {
               Help keep sessions free, or give your time as a coach or support
               staff.
             </p>
+            <PrivacyNote />
             <SupportForms />
           </div>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="wrap footer-grid">
-          <div>
-            <strong>Chances Community Football Academy</strong>
-            <p style={{ marginTop: 8 }}>
-              Free weekly 90-minute sessions in structured 3-month blocks for
-              players aged 12–16 in SE26 and SE20.
-            </p>
-          </div>
-          <div>
-            <p>SE26 / SE20 · South East London</p>
-            <p>Free weekly sessions.</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <div className="mobile-cta">
         <a className="btn btn-gold" href="#register">

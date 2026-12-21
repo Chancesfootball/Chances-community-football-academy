@@ -1,5 +1,5 @@
 export const ACADEMY_NAME = "Chances Community Football Academy";
-export const CONTACT_EMAIL = "office@2ndchancesltd.com";
+export const CONTACT_EMAIL = "hello@chancesacademy.co.uk";
 
 export const PLAYER_AGES = [12, 13, 14, 15, 16] as const;
 

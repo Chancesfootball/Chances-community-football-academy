@@ -4,13 +4,13 @@ import { useState } from "react";
 import { BrandMark } from "./BrandMark";
 
 const LINKS = [
-  { href: "#why", label: "Why we do this" },
-  { href: "#how", label: "How it works" },
-  { href: "#sessions", label: "Sessions" },
-  { href: "#who", label: "Who it's for" },
-  { href: "#faq", label: "FAQ" },
-  { href: "#register", label: "Player form" },
-  { href: "#support", label: "Support" },
+  { href: "/#why", label: "Why we do this" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#sessions", label: "Sessions" },
+  { href: "/#who", label: "Who it's for" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/#register", label: "Player form" },
+  { href: "/#support", label: "Support" },
 ];
 
 export function SiteHeader() {
@@ -19,7 +19,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="wrap header-inner">
-        <a className="brand" href="#top">
+        <a className="brand" href="/">
           <BrandMark className="brand-mark" />
           <span className="brand-text">
             <strong>Chances Academy</strong>

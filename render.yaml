@@ -11,4 +11,22 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: DATABASE_PATH
-        value: ./data/chances.db
+        value: /var/data/chances.db
+      - key: SITE_URL
+        value: https://chancesacademy.co.uk
+      - key: CONTACT_EMAIL
+        value: hello@chancesacademy.co.uk
+      - key: FROM_EMAIL
+        value: Chances Academy <hello@chancesacademy.co.uk>
+      - key: NOTIFY_EMAIL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false

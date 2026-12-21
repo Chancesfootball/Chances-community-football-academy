@@ -10,6 +10,8 @@ Public website and interest forms for free weekly football training for 12–16s
 - Supporter / sponsor form, including the £240 3-month block package
 - Volunteer coach / support staff form
 - SQLite persistence for every submission
+- Optional email alerts for every new enquiry
+- UK GDPR privacy notice at `/privacy`
 - Password-protected `/admin` view with filters and CSV export
 
 ## Local setup
@@ -31,7 +33,16 @@ The site runs at [http://localhost:3000](http://localhost:3000). Admin is at [ht
 | --- | --- |
 | `ADMIN_PASSWORD` | Password for `/admin` |
 | `SESSION_SECRET` | Signs the admin session cookie |
-| `DATABASE_PATH` | Optional SQLite path. Defaults to `./data/chances.db` |
+| `DATABASE_PATH` | Optional SQLite path. Defaults to `./data/chances.db`. On Render use `/var/data/chances.db` |
+| `SITE_URL` | Public site URL. Defaults to `https://chancesacademy.co.uk` |
+| `CONTACT_EMAIL` | Privacy contact address. Defaults to `hello@chancesacademy.co.uk` |
+| `NOTIFY_EMAIL` | Where enquiry alerts are sent |
+| `FROM_EMAIL` | Sender for enquiry alerts. Defaults to `Chances Academy <hello@chancesacademy.co.uk>` |
+| `RESEND_API_KEY` | Resend API key for enquiry alerts |
+| `SMTP_HOST` | Optional SMTP host if Resend is not used |
+| `SMTP_PORT` | Optional SMTP port. Defaults to `587` |
+| `SMTP_USER` | Optional SMTP username |
+| `SMTP_PASS` | Optional SMTP password |
 
 ## Scripts
 
@@ -47,6 +58,6 @@ Use the Node runtime.
 - Start command: `npm start`
 - Health check path: `/`
 
-Set `ADMIN_PASSWORD` and `SESSION_SECRET` in the Render dashboard. `DATABASE_PATH` is optional and defaults to `./data/chances.db`. SQLite is stored on the service disk, so attach a persistent disk if enquiries must survive redeploys.
+Set `ADMIN_PASSWORD` and `SESSION_SECRET` in the Render dashboard. Attach a persistent disk and set `DATABASE_PATH=/var/data/chances.db` so enquiries survive redeploys. Add `NOTIFY_EMAIL` and `RESEND_API_KEY` when email alerts are ready. If those are unset, forms still save and the site keeps working.
 
 Public form `POST` endpoints stay open. Listing, updating or exporting submissions requires a valid admin session.

@@ -693,6 +693,47 @@ summary:focus-visible {
   font-weight: 700;
 }
 
+.privacy-note {
+  margin: -12px 0 24px;
+}
+
+.privacy-note a,
+.site-footer a,
+.privacy-copy a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.privacy-page h1 {
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.privacy-copy h2 {
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  margin: 28px 0 10px;
+}
+
+.privacy-copy p,
+.privacy-copy li {
+  color: var(--muted);
+}
+
+.privacy-copy ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 10px;
+}
+
+.privacy-copy strong {
+  color: var(--ink);
+}
+
 .site-footer {
   background: var(--pitch-deep);
   color: #d7e6de;
