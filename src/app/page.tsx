@@ -229,8 +229,8 @@ export default function HomePage() {
           <div className="wrap">
             <h2>Support, sponsor or volunteer</h2>
             <p className="section-intro">
-              Help keep sessions free, or give your time as a coach or support
-              staff.
+              Help keep sessions free with kit, a player&apos;s block or pitch
+              hire, or give your time as a coach or support staff.
             </p>
             <PrivacyNote />
             <SupportForms />

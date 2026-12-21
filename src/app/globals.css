@@ -539,11 +539,20 @@ p {
   scroll-margin-top: 84px;
 }
 
+.package-grid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .package-card {
   background: var(--pitch);
   color: white;
   border-radius: var(--radius);
   padding: 20px 22px;
+}
+
+.package-note {
   margin-bottom: 16px;
 }
 
@@ -907,8 +916,13 @@ th {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .form-grid.two {
+  .form-grid.two,
+  .package-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .package-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .admin-filters {

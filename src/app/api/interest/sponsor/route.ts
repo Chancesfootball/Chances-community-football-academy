@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { SPONSOR_EMAIL_LABELS } from "@/lib/constants";
 import { insertSponsorSubmission } from "@/lib/db";
 import { formatEnquiryEmail, notifyEnquiry } from "@/lib/notify";
 import { parseSponsorPayload } from "@/lib/validation";
@@ -22,10 +23,7 @@ export async function POST(request: Request) {
   }
 
   const id = insertSponsorSubmission(parsed.data);
-  const packageLabel =
-    parsed.data.packageType === "Sponsor a player's 3-month block — £240"
-      ? " (£240 block)"
-      : "";
+  const packageLabel = SPONSOR_EMAIL_LABELS[parsed.data.packageType] ?? "";
   await notifyEnquiry({
     subject: `[Chances Academy] New Sponsor Enquiry${packageLabel} — ${parsed.data.name}`,
     text: formatEnquiryEmail([

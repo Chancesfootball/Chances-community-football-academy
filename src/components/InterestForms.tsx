@@ -6,6 +6,7 @@ import {
   EXPERIENCE_LEVELS,
   PLAYER_AGES,
   SESSION_TIMES,
+  SPONSOR_EXAMPLE_PACKAGES,
   SPONSOR_PACKAGES,
   VOLUNTEER_ROLES,
 } from "@/lib/constants";
@@ -89,14 +90,19 @@ export function SupportForms() {
           For people and organisations who want to fund a player&apos;s place or
           support the academy financially.
         </p>
-        <div className="package-card">
-          <p className="package-kicker">Example package</p>
-          <h4>Sponsor a player&apos;s 3-month block — £240</h4>
-          <p className="muted">
-            You can also sponsor multiple blocks, give general financial
-            support, or talk to us about another package.
-          </p>
+        <div className="package-grid">
+          {SPONSOR_EXAMPLE_PACKAGES.map((item) => (
+            <article className="package-card" key={item.title}>
+              <p className="package-kicker">Example package · {item.price}</p>
+              <h4>{item.title}</h4>
+              <p className="muted">{item.summary}</p>
+            </article>
+          ))}
         </div>
+        <p className="muted package-note">
+          You can also sponsor multiple blocks, give general financial support,
+          or talk to us about another package.
+        </p>
         <SponsorForm />
       </section>
       <section className="form-block" id="volunteer" aria-labelledby="volunteer-form-title">
