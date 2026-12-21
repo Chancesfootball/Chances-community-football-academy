@@ -30,6 +30,33 @@ type ReferrerRow = {
   message: string;
 };
 
+type SponsorRow = {
+  id: number;
+  created_at: string;
+  status: string;
+  name: string;
+  organisation: string | null;
+  email: string;
+  phone: string | null;
+  package_type: string;
+  block_count: number | null;
+  message: string | null;
+};
+
+type VolunteerRow = {
+  id: number;
+  created_at: string;
+  status: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role_interest: string;
+  background: string | null;
+  availability: string;
+};
+
+type RecordType = "player" | "referrer" | "sponsor" | "volunteer";
+
 export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: boolean }) {
   const [authenticated, setAuthenticated] = useState(initiallyAuthenticated);
   const [password, setPassword] = useState("");
@@ -38,6 +65,8 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
   const [status, setStatus] = useState("all");
   const [players, setPlayers] = useState<PlayerRow[]>([]);
   const [referrers, setReferrers] = useState<ReferrerRow[]>([]);
+  const [sponsors, setSponsors] = useState<SponsorRow[]>([]);
+  const [volunteers, setVolunteers] = useState<VolunteerRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -60,6 +89,8 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
       const data = await response.json();
       setPlayers(data.players ?? []);
       setReferrers(data.referrers ?? []);
+      setSponsors(data.sponsors ?? []);
+      setVolunteers(data.volunteers ?? []);
     } catch {
       setError("Could not load submissions.");
     } finally {
@@ -93,13 +124,11 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
     setAuthenticated(false);
     setPlayers([]);
     setReferrers([]);
+    setSponsors([]);
+    setVolunteers([]);
   }
 
-  async function updateStatus(
-    recordType: "player" | "referrer",
-    id: number,
-    nextStatus: string
-  ) {
+  async function updateStatus(recordType: RecordType, id: number, nextStatus: string) {
     const response = await fetch("/api/admin/submissions", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -121,7 +150,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
             Admin
           </h1>
           <p className="muted" style={{ marginBottom: 16 }}>
-            Sign in to view player and supporter submissions.
+            Sign in to view player, referrer, sponsor and volunteer submissions.
           </p>
           <label>
             Password
@@ -149,7 +178,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
           <div>
             <strong className="display">Academy admin</strong>
             <div className="muted" style={{ color: "#d7e6de" }}>
-              Player interest and community support
+              Player interest, referrals, sponsorship and volunteering
             </div>
           </div>
           <button className="btn btn-ghost" type="button" onClick={onLogout}>
@@ -165,7 +194,9 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
               <select value={type} onChange={(e) => setType(e.target.value)}>
                 <option value="all">All submissions</option>
                 <option value="player">Player / parent</option>
-                <option value="referrer">Referrer / supporter</option>
+                <option value="referrer">Referrer</option>
+                <option value="sponsor">Supporter / sponsor</option>
+                <option value="volunteer">Volunteer coach / support staff</option>
               </select>
             </label>
             <label>
@@ -190,7 +221,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
           {loading ? <p className="muted">Loading submissions…</p> : null}
         </div>
 
-        {type !== "referrer" ? (
+        {type === "all" || type === "player" ? (
           <section className="admin-table-wrap" style={{ marginBottom: 20 }}>
             <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
               Player / parent interest
@@ -231,17 +262,10 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
                       </td>
                       <td>{row.notes || "—"}</td>
                       <td>
-                        <select
-                          className="status-select"
+                        <StatusSelect
                           value={row.status}
-                          onChange={(e) => void updateStatus("player", row.id, e.target.value)}
-                        >
-                          {SUBMISSION_STATUSES.map((item) => (
-                            <option key={item} value={item}>
-                              {item}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={(next) => void updateStatus("player", row.id, next)}
+                        />
                       </td>
                     </tr>
                   ))}
@@ -251,10 +275,10 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
           </section>
         ) : null}
 
-        {type !== "player" ? (
-          <section className="admin-table-wrap">
+        {type === "all" || type === "referrer" ? (
+          <section className="admin-table-wrap" style={{ marginBottom: 20 }}>
             <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
-              Referrer / supporter
+              Referrer
             </h2>
             {referrers.length === 0 ? (
               <p className="empty">No referrer submissions match these filters.</p>
@@ -284,17 +308,107 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
                       <td>{row.enquiry_type}</td>
                       <td>{row.message}</td>
                       <td>
-                        <select
-                          className="status-select"
+                        <StatusSelect
                           value={row.status}
-                          onChange={(e) => void updateStatus("referrer", row.id, e.target.value)}
-                        >
-                          {SUBMISSION_STATUSES.map((item) => (
-                            <option key={item} value={item}>
-                              {item}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={(next) => void updateStatus("referrer", row.id, next)}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        ) : null}
+
+        {type === "all" || type === "sponsor" ? (
+          <section className="admin-table-wrap" style={{ marginBottom: 20 }}>
+            <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
+              Supporter / sponsor
+            </h2>
+            {sponsors.length === 0 ? (
+              <p className="empty">No sponsor submissions match these filters.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Received</th>
+                    <th>Name</th>
+                    <th>Organisation</th>
+                    <th>Contact</th>
+                    <th>Package</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sponsors.map((row) => (
+                    <tr key={row.id}>
+                      <td>{formatDate(row.created_at)}</td>
+                      <td>{row.name}</td>
+                      <td>{row.organisation || "—"}</td>
+                      <td>
+                        {row.email}
+                        <div>{row.phone || "—"}</div>
+                      </td>
+                      <td>
+                        {row.package_type}
+                        {row.block_count ? (
+                          <div className="muted">{row.block_count} blocks</div>
+                        ) : null}
+                      </td>
+                      <td>{row.message || "—"}</td>
+                      <td>
+                        <StatusSelect
+                          value={row.status}
+                          onChange={(next) => void updateStatus("sponsor", row.id, next)}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        ) : null}
+
+        {type === "all" || type === "volunteer" ? (
+          <section className="admin-table-wrap">
+            <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
+              Volunteer coach / support staff
+            </h2>
+            {volunteers.length === 0 ? (
+              <p className="empty">No volunteer submissions match these filters.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Received</th>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>Role</th>
+                    <th>Background</th>
+                    <th>Availability</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {volunteers.map((row) => (
+                    <tr key={row.id}>
+                      <td>{formatDate(row.created_at)}</td>
+                      <td>{row.name}</td>
+                      <td>
+                        {row.email}
+                        <div>{row.phone || "—"}</div>
+                      </td>
+                      <td>{row.role_interest}</td>
+                      <td>{row.background || "—"}</td>
+                      <td>{row.availability}</td>
+                      <td>
+                        <StatusSelect
+                          value={row.status}
+                          onChange={(next) => void updateStatus("volunteer", row.id, next)}
+                        />
                       </td>
                     </tr>
                   ))}
@@ -305,6 +419,28 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
         ) : null}
       </main>
     </div>
+  );
+}
+
+function StatusSelect({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <select
+      className="status-select"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {SUBMISSION_STATUSES.map((item) => (
+        <option key={item} value={item}>
+          {item}
+        </option>
+      ))}
+    </select>
   );
 }
 

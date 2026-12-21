@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-import type { SubmissionStatus } from "./constants";
+import type { SubmissionStatus, SubmissionType } from "./constants";
 
 export type PlayerSubmission = {
   id: number;
@@ -29,6 +29,40 @@ export type ReferrerSubmission = {
   phone: string | null;
   enquiry_type: string;
   message: string;
+};
+
+export type SponsorSubmission = {
+  id: number;
+  created_at: string;
+  status: SubmissionStatus;
+  name: string;
+  organisation: string | null;
+  email: string;
+  phone: string | null;
+  package_type: string;
+  block_count: number | null;
+  message: string | null;
+  consent: number;
+};
+
+export type VolunteerSubmission = {
+  id: number;
+  created_at: string;
+  status: SubmissionStatus;
+  name: string;
+  email: string;
+  phone: string | null;
+  role_interest: string;
+  background: string | null;
+  availability: string;
+  consent: number;
+};
+
+const STATUS_TABLES: Record<SubmissionType, string> = {
+  player: "player_submissions",
+  referrer: "referrer_submissions",
+  sponsor: "sponsor_submissions",
+  volunteer: "volunteer_submissions",
 };
 
 type GlobalDb = typeof globalThis & { __chancesDb?: Database.Database };
@@ -76,6 +110,33 @@ function openDatabase() {
       phone TEXT,
       enquiry_type TEXT NOT NULL,
       message TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sponsor_submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      name TEXT NOT NULL,
+      organisation TEXT,
+      email TEXT NOT NULL,
+      phone TEXT,
+      package_type TEXT NOT NULL,
+      block_count INTEGER,
+      message TEXT,
+      consent INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS volunteer_submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT,
+      role_interest TEXT NOT NULL,
+      background TEXT,
+      availability TEXT NOT NULL,
+      consent INTEGER NOT NULL
     );
   `);
   return db;
@@ -151,6 +212,64 @@ export function insertReferrerSubmission(input: {
   return Number(result.lastInsertRowid);
 }
 
+export function insertSponsorSubmission(input: {
+  name: string;
+  organisation: string | null;
+  email: string;
+  phone: string | null;
+  packageType: string;
+  blockCount: number | null;
+  message: string | null;
+}) {
+  const db = getDb();
+  const result = db
+    .prepare(
+      `INSERT INTO sponsor_submissions (
+        created_at, status, name, organisation, email, phone, package_type,
+        block_count, message, consent
+      ) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, 1)`
+    )
+    .run(
+      new Date().toISOString(),
+      input.name,
+      input.organisation,
+      input.email,
+      input.phone,
+      input.packageType,
+      input.blockCount,
+      input.message
+    );
+  return Number(result.lastInsertRowid);
+}
+
+export function insertVolunteerSubmission(input: {
+  name: string;
+  email: string;
+  phone: string | null;
+  roleInterest: string;
+  background: string | null;
+  availability: string;
+}) {
+  const db = getDb();
+  const result = db
+    .prepare(
+      `INSERT INTO volunteer_submissions (
+        created_at, status, name, email, phone, role_interest, background,
+        availability, consent
+      ) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, 1)`
+    )
+    .run(
+      new Date().toISOString(),
+      input.name,
+      input.email,
+      input.phone,
+      input.roleInterest,
+      input.background,
+      input.availability
+    );
+  return Number(result.lastInsertRowid);
+}
+
 export function listPlayerSubmissions(status?: string) {
   const db = getDb();
   if (status && status !== "all") {
@@ -183,13 +302,45 @@ export function listReferrerSubmissions(status?: string) {
     .all() as ReferrerSubmission[];
 }
 
+export function listSponsorSubmissions(status?: string) {
+  const db = getDb();
+  if (status && status !== "all") {
+    return db
+      .prepare(
+        `SELECT * FROM sponsor_submissions WHERE status = ? ORDER BY datetime(created_at) DESC, id DESC`
+      )
+      .all(status) as SponsorSubmission[];
+  }
+  return db
+    .prepare(
+      `SELECT * FROM sponsor_submissions ORDER BY datetime(created_at) DESC, id DESC`
+    )
+    .all() as SponsorSubmission[];
+}
+
+export function listVolunteerSubmissions(status?: string) {
+  const db = getDb();
+  if (status && status !== "all") {
+    return db
+      .prepare(
+        `SELECT * FROM volunteer_submissions WHERE status = ? ORDER BY datetime(created_at) DESC, id DESC`
+      )
+      .all(status) as VolunteerSubmission[];
+  }
+  return db
+    .prepare(
+      `SELECT * FROM volunteer_submissions ORDER BY datetime(created_at) DESC, id DESC`
+    )
+    .all() as VolunteerSubmission[];
+}
+
 export function updateSubmissionStatus(
-  type: "player" | "referrer",
+  type: SubmissionType,
   id: number,
   status: SubmissionStatus
 ) {
   const db = getDb();
-  const table = type === "player" ? "player_submissions" : "referrer_submissions";
+  const table = STATUS_TABLES[type];
   const result = db
     .prepare(`UPDATE ${table} SET status = ? WHERE id = ?`)
     .run(status, id);

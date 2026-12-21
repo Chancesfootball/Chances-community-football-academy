@@ -6,7 +6,9 @@ Public website and interest forms for free weekly football training for 12–16s
 
 - Mobile-first public pages covering the programme and FAQs
 - Player / parent interest form
-- Referrer / community partner / supporter form
+- Referrer form
+- Supporter / sponsor form, including the £240 3-month block package
+- Volunteer coach / support staff form
 - SQLite persistence for every submission
 - Password-protected `/admin` view with filters and CSV export
 

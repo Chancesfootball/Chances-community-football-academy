@@ -3,9 +3,11 @@ import { isAdminRequest } from "@/lib/auth";
 import {
   listPlayerSubmissions,
   listReferrerSubmissions,
+  listSponsorSubmissions,
+  listVolunteerSubmissions,
   updateSubmissionStatus,
 } from "@/lib/db";
-import { parseStatus } from "@/lib/validation";
+import { parseStatus, parseSubmissionType } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
@@ -19,11 +21,16 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const type = url.searchParams.get("type") ?? "all";
   const status = url.searchParams.get("status") ?? "all";
+  const statusFilter = status === "all" ? undefined : status;
 
   const players =
-    type === "referrer" ? [] : listPlayerSubmissions(status === "all" ? undefined : status);
+    type === "all" || type === "player" ? listPlayerSubmissions(statusFilter) : [];
   const referrers =
-    type === "player" ? [] : listReferrerSubmissions(status === "all" ? undefined : status);
+    type === "all" || type === "referrer" ? listReferrerSubmissions(statusFilter) : [];
+  const sponsors =
+    type === "all" || type === "sponsor" ? listSponsorSubmissions(statusFilter) : [];
+  const volunteers =
+    type === "all" || type === "volunteer" ? listVolunteerSubmissions(statusFilter) : [];
 
   return NextResponse.json({
     players: players.map((row) => ({
@@ -32,6 +39,14 @@ export async function GET(request: Request) {
       consent: Boolean(row.consent),
     })),
     referrers,
+    sponsors: sponsors.map((row) => ({
+      ...row,
+      consent: Boolean(row.consent),
+    })),
+    volunteers: volunteers.map((row) => ({
+      ...row,
+      consent: Boolean(row.consent),
+    })),
   });
 }
 
@@ -46,7 +61,7 @@ export async function PATCH(request: Request) {
   }
 
   const input = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
-  const type = input.type === "player" || input.type === "referrer" ? input.type : null;
+  const type = parseSubmissionType(input.type);
   const id = Number(input.id);
   const status = parseStatus(input.status);
 

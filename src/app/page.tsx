@@ -1,4 +1,4 @@
-import { InterestForms } from "@/components/InterestForms";
+import { InterestForms, SupportForms } from "@/components/InterestForms";
 import { SiteHeader } from "@/components/SiteHeader";
 
 const FAQS = [
@@ -47,8 +47,8 @@ export default function HomePage() {
               <a className="btn btn-gold" href="#register">
                 Player / Parent Interest Form
               </a>
-              <a className="btn btn-ghost" href="#refer">
-                Referrer / Supporter Form
+              <a className="btn btn-ghost" href="#support">
+                Support, sponsor or volunteer
               </a>
             </div>
             <ul className="hero-points">
@@ -68,7 +68,42 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section" id="how">
+        <section className="section" id="why">
+          <div className="wrap">
+            <h2>Why we do this</h2>
+            <p className="section-intro">
+              This academy is for the local community, and for the love of the
+              game.
+            </p>
+            <div className="cards three-plain">
+              <article className="card">
+                <h3>For the community</h3>
+                <p className="muted">
+                  We want young people in Sydenham, Penge and nearby streets —
+                  including kids from underprivileged backgrounds — to get
+                  top-quality football coaching.
+                </p>
+              </article>
+              <article className="card">
+                <h3>On the pitch and beyond</h3>
+                <p className="muted">
+                  Being coached well in football carries into life. Players
+                  build confidence, discipline, teamwork, resilience and
+                  respect.
+                </p>
+              </article>
+              <article className="card">
+                <h3>For the love of the game</h3>
+                <p className="muted">
+                  At heart, this is about football: turning up, learning, and
+                  enjoying the game together.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="section section-alt" id="how">
           <div className="wrap">
             <h2>How it works</h2>
             <p className="section-intro">
@@ -79,8 +114,8 @@ export default function HomePage() {
                 <div className="step-num">1</div>
                 <h3>Register interest</h3>
                 <p className="muted">
-                  Use the Player / Parent Interest Form, or the Referrer /
-                  Supporter Form.
+                  Use the Player / Parent Interest Form, or get in touch to
+                  refer, support or volunteer.
                 </p>
               </article>
               <article className="step">
@@ -103,7 +138,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section section-alt" id="sessions">
+        <section className="section" id="sessions">
           <div className="wrap">
             <h2>Sessions &amp; 3-month blocks</h2>
             <p className="section-intro">
@@ -135,7 +170,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section" id="who">
+        <section className="section section-alt" id="who">
           <div className="wrap">
             <h2>Who it&apos;s for</h2>
             <p className="section-intro">
@@ -160,7 +195,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section section-alt" id="faq">
+        <section className="section" id="faq">
           <div className="wrap">
             <h2>FAQ</h2>
             <p className="section-intro">
@@ -181,10 +216,20 @@ export default function HomePage() {
           <div className="wrap">
             <h2>Interest forms</h2>
             <p className="section-intro">
-              Choose the Player / Parent Interest Form or the Referrer /
-              Supporter Form.
+              Register a player, or refer someone to the academy.
             </p>
             <InterestForms />
+          </div>
+        </section>
+
+        <section className="section section-alt" id="support">
+          <div className="wrap">
+            <h2>Support, sponsor or volunteer</h2>
+            <p className="section-intro">
+              Help keep sessions free, or give your time as a coach or support
+              staff.
+            </p>
+            <SupportForms />
           </div>
         </section>
       </main>
@@ -209,8 +254,8 @@ export default function HomePage() {
         <a className="btn btn-gold" href="#register">
           Player form
         </a>
-        <a className="btn btn-ghost" href="#refer">
-          Referrer form
+        <a className="btn btn-ghost" href="#support">
+          Support
         </a>
       </div>
     </>

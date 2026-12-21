@@ -1,13 +1,19 @@
 import {
   ENQUIRY_TYPES,
   EXPERIENCE_LEVELS,
+  LEGACY_ENQUIRY_TYPES,
   PLAYER_AGES,
   SESSION_TIMES,
+  SPONSOR_PACKAGES,
   SUBMISSION_STATUSES,
-  type EnquiryType,
+  SUBMISSION_TYPES,
+  VOLUNTEER_ROLES,
   type ExperienceLevel,
   type SessionTime,
+  type SponsorPackage,
   type SubmissionStatus,
+  type SubmissionType,
+  type VolunteerRole,
 } from "./constants";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -113,7 +119,7 @@ export function parseReferrerPayload(body: unknown):
       organisationRole: string | null;
       email: string;
       phone: string | null;
-      enquiryType: EnquiryType;
+      enquiryType: string;
       message: string;
     } }
   | { ok: false; errors: FieldErrors } {
@@ -136,7 +142,10 @@ export function parseReferrerPayload(body: unknown):
   if (phone && (!PHONE_RE.test(phone) || phone.replace(/\D/g, "").length < 10)) {
     errors.phone = "Please enter a valid phone number, or leave this blank.";
   }
-  if (!(ENQUIRY_TYPES as readonly string[]).includes(enquiryType)) {
+  if (
+    !(ENQUIRY_TYPES as readonly string[]).includes(enquiryType) &&
+    !(LEGACY_ENQUIRY_TYPES as readonly string[]).includes(enquiryType)
+  ) {
     errors.enquiryType = "Please choose the type of enquiry.";
   }
   if (message.length < 8) errors.message = "Please add a short message so we know how to help.";
@@ -150,8 +159,127 @@ export function parseReferrerPayload(body: unknown):
       organisationRole: organisationRole || null,
       email,
       phone: phone || null,
-      enquiryType: enquiryType as EnquiryType,
+      enquiryType,
       message,
+    },
+  };
+}
+
+export function parseSponsorPayload(body: unknown):
+  | { ok: true; data: {
+      name: string;
+      organisation: string | null;
+      email: string;
+      phone: string | null;
+      packageType: SponsorPackage;
+      blockCount: number | null;
+      message: string | null;
+    } }
+  | { ok: false; errors: FieldErrors } {
+  const input = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const errors: FieldErrors = {};
+
+  if (asString(input.website)) {
+    return { ok: false, errors: { form: "Unable to submit this form." } };
+  }
+
+  const name = clip(asString(input.name), 120);
+  const organisation = clip(asString(input.organisation), 160);
+  const email = clip(asString(input.email).toLowerCase(), 160);
+  const phone = clip(asString(input.phone), 20);
+  const packageType = asString(input.packageType);
+  const message = clip(asString(input.message), 2000);
+  const consent = input.consent === true || input.consent === "true" || input.consent === "on";
+  const blockCountRaw = asString(String(input.blockCount ?? ""));
+  const blockCount = blockCountRaw ? Number(blockCountRaw) : null;
+
+  if (name.length < 2) errors.name = "Please enter your name.";
+  if (!EMAIL_RE.test(email)) errors.email = "Please enter a valid email address.";
+  if (phone && (!PHONE_RE.test(phone) || phone.replace(/\D/g, "").length < 10)) {
+    errors.phone = "Please enter a valid phone number, or leave this blank.";
+  }
+  if (!(SPONSOR_PACKAGES as readonly string[]).includes(packageType)) {
+    errors.packageType = "Please choose how you would like to support.";
+  }
+  if (packageType === "Sponsor multiple blocks") {
+    if (!Number.isInteger(blockCount) || (blockCount ?? 0) < 2 || (blockCount ?? 0) > 40) {
+      errors.blockCount = "Please enter how many 3-month blocks you would like to sponsor.";
+    }
+  }
+  if (packageType === "Discuss another package" && message.length < 8) {
+    errors.message = "Please add a short note about the package you have in mind.";
+  }
+  if (!consent) {
+    errors.consent = "Please confirm we can contact you about supporting the academy.";
+  }
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  return {
+    ok: true,
+    data: {
+      name,
+      organisation: organisation || null,
+      email,
+      phone: phone || null,
+      packageType: packageType as SponsorPackage,
+      blockCount: packageType === "Sponsor multiple blocks" ? blockCount : null,
+      message: message || null,
+    },
+  };
+}
+
+export function parseVolunteerPayload(body: unknown):
+  | { ok: true; data: {
+      name: string;
+      email: string;
+      phone: string | null;
+      roleInterest: VolunteerRole;
+      background: string | null;
+      availability: string;
+    } }
+  | { ok: false; errors: FieldErrors } {
+  const input = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const errors: FieldErrors = {};
+
+  if (asString(input.website)) {
+    return { ok: false, errors: { form: "Unable to submit this form." } };
+  }
+
+  const name = clip(asString(input.name), 120);
+  const email = clip(asString(input.email).toLowerCase(), 160);
+  const phone = clip(asString(input.phone), 20);
+  const roleInterest = asString(input.roleInterest);
+  const background = clip(asString(input.background), 2000);
+  const availability = clip(asString(input.availability), 1000);
+  const consent = input.consent === true || input.consent === "true" || input.consent === "on";
+
+  if (name.length < 2) errors.name = "Please enter your name.";
+  if (!EMAIL_RE.test(email)) errors.email = "Please enter a valid email address.";
+  if (phone && (!PHONE_RE.test(phone) || phone.replace(/\D/g, "").length < 10)) {
+    errors.phone = "Please enter a valid phone number, or leave this blank.";
+  }
+  if (!(VOLUNTEER_ROLES as readonly string[]).includes(roleInterest)) {
+    errors.roleInterest = "Please choose Coach, Support Staff, or Other.";
+  }
+  if (availability.length < 4) {
+    errors.availability = "Please tell us when you are usually available.";
+  }
+  if (!consent) {
+    errors.consent = "Please confirm we can contact you about volunteering.";
+  }
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  return {
+    ok: true,
+    data: {
+      name,
+      email,
+      phone: phone || null,
+      roleInterest: roleInterest as VolunteerRole,
+      background: background || null,
+      availability,
     },
   };
 }
@@ -160,5 +288,12 @@ export function parseStatus(value: unknown): SubmissionStatus | null {
   return typeof value === "string" &&
     (SUBMISSION_STATUSES as readonly string[]).includes(value)
     ? (value as SubmissionStatus)
+    : null;
+}
+
+export function parseSubmissionType(value: unknown): SubmissionType | null {
+  return typeof value === "string" &&
+    (SUBMISSION_TYPES as readonly string[]).includes(value)
+    ? (value as SubmissionType)
     : null;
 }

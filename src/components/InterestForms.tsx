@@ -6,6 +6,8 @@ import {
   EXPERIENCE_LEVELS,
   PLAYER_AGES,
   SESSION_TIMES,
+  SPONSOR_PACKAGES,
+  VOLUNTEER_ROLES,
 } from "@/lib/constants";
 
 type FieldErrors = Record<string, string>;
@@ -34,6 +36,29 @@ const emptyReferrer = {
   website: "",
 };
 
+const emptySponsor = {
+  name: "",
+  organisation: "",
+  email: "",
+  phone: "",
+  packageType: "",
+  blockCount: "",
+  message: "",
+  consent: false,
+  website: "",
+};
+
+const emptyVolunteer = {
+  name: "",
+  email: "",
+  phone: "",
+  roleInterest: "",
+  background: "",
+  availability: "",
+  consent: false,
+  website: "",
+};
+
 export function InterestForms() {
   return (
     <div className="forms-stack">
@@ -45,12 +70,42 @@ export function InterestForms() {
         <PlayerForm />
       </section>
       <section className="form-block" id="refer" aria-labelledby="referrer-form-title">
-        <h3 id="referrer-form-title">Referrer / Supporter Form</h3>
+        <h3 id="referrer-form-title">Referrer Form</h3>
         <p className="muted">
-          For schools, youth workers, local businesses, volunteers and other
-          supporters.
+          For schools, youth workers and anyone referring a player.
         </p>
         <ReferrerForm />
+      </section>
+    </div>
+  );
+}
+
+export function SupportForms() {
+  return (
+    <div className="forms-stack">
+      <section className="form-block" id="sponsor" aria-labelledby="sponsor-form-title">
+        <h3 id="sponsor-form-title">Supporter / Sponsor Form</h3>
+        <p className="muted">
+          For people and organisations who want to fund a player&apos;s place or
+          support the academy financially.
+        </p>
+        <div className="package-card">
+          <p className="package-kicker">Example package</p>
+          <h4>Sponsor a player&apos;s 3-month block — £240</h4>
+          <p className="muted">
+            You can also sponsor multiple blocks, give general financial
+            support, or talk to us about another package.
+          </p>
+        </div>
+        <SponsorForm />
+      </section>
+      <section className="form-block" id="volunteer" aria-labelledby="volunteer-form-title">
+        <h3 id="volunteer-form-title">Volunteer Coach / Support Staff Form</h3>
+        <p className="muted">
+          For football coaches and other support staff who want to give their
+          time.
+        </p>
+        <VolunteerForm />
       </section>
     </div>
   );
@@ -348,7 +403,7 @@ function ReferrerForm() {
         </Field>
         <Field
           label="Organisation / role"
-          hint="e.g. School, Youth Worker, Local Business, Volunteer"
+          hint="e.g. School, Youth Worker, Club"
         >
           <input
             name="organisationRole"
@@ -418,6 +473,336 @@ function ReferrerForm() {
 
       <button className="btn btn-gold" type="submit" disabled={submitting} style={{ marginTop: 18, width: "100%" }}>
         {submitting ? "Sending…" : "Send message"}
+      </button>
+    </form>
+  );
+}
+
+function SponsorForm() {
+  const [form, setForm] = useState(emptySponsor);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState("");
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitting(true);
+    setErrors({});
+    setSuccess("");
+    try {
+      const response = await fetch("/api/interest/sponsor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          blockCount: form.blockCount ? Number(form.blockCount) : "",
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setErrors(data.errors ?? { form: data.error ?? "Something went wrong." });
+        return;
+      }
+      setSuccess(data.message);
+      setForm(emptySponsor);
+    } catch {
+      setErrors({ form: "We could not send the form. Please try again." });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (success) {
+    return (
+      <div className="form-card">
+        <p className="form-success" role="status">
+          {success}
+        </p>
+        <button
+          className="btn btn-dark"
+          type="button"
+          style={{ marginTop: 16 }}
+          onClick={() => setSuccess("")}
+        >
+          Send another support enquiry
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="form-card" onSubmit={onSubmit} noValidate>
+      <div className="form-grid two">
+        <Field label="Name" error={errors.name} required>
+          <input
+            name="name"
+            autoComplete="name"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            required
+          />
+        </Field>
+        <Field label="Organisation" hint="Optional">
+          <input
+            name="organisation"
+            value={form.organisation}
+            onChange={(e) => setForm({ ...form, organisation: e.target.value })}
+          />
+        </Field>
+        <Field label="Email" error={errors.email} required>
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            required
+          />
+        </Field>
+        <Field label="Phone" error={errors.phone} hint="Optional">
+          <input
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          />
+        </Field>
+      </div>
+      <div className="form-grid" style={{ marginTop: 14 }}>
+        <Field label="How would you like to support?" error={errors.packageType} required>
+          <select
+            name="packageType"
+            value={form.packageType}
+            onChange={(e) => setForm({ ...form, packageType: e.target.value })}
+            required
+          >
+            <option value="">Choose one</option>
+            {SPONSOR_PACKAGES.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {form.packageType === "Sponsor multiple blocks" ? (
+          <Field
+            label="How many 3-month blocks?"
+            error={errors.blockCount}
+            hint="Each block is £240 per player."
+            required
+          >
+            <input
+              name="blockCount"
+              type="number"
+              min={2}
+              max={40}
+              value={form.blockCount}
+              onChange={(e) => setForm({ ...form, blockCount: e.target.value })}
+              required
+            />
+          </Field>
+        ) : null}
+        <Field
+          label="Message"
+          error={errors.message}
+          hint={
+            form.packageType === "Discuss another package"
+              ? "Tell us about the package you have in mind."
+              : "Optional"
+          }
+          required={form.packageType === "Discuss another package"}
+        >
+          <textarea
+            name="message"
+            value={form.message}
+            onChange={(e) => setForm({ ...form, message: e.target.value })}
+          />
+        </Field>
+      </div>
+
+      <label className="consent" style={{ marginTop: 16 }}>
+        <input
+          type="checkbox"
+          checked={form.consent}
+          onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+          required
+        />
+        <span>
+          I&apos;m happy for Chances Community Football Academy to contact me about
+          supporting the academy
+        </span>
+      </label>
+      {errors.consent ? <p className="error">{errors.consent}</p> : null}
+
+      <div className="hp" aria-hidden="true">
+        <label>
+          Website
+          <input
+            tabIndex={-1}
+            autoComplete="off"
+            value={form.website}
+            onChange={(e) => setForm({ ...form, website: e.target.value })}
+          />
+        </label>
+      </div>
+
+      {errors.form ? <p className="error">{errors.form}</p> : null}
+
+      <button className="btn btn-gold" type="submit" disabled={submitting} style={{ marginTop: 18, width: "100%" }}>
+        {submitting ? "Sending…" : "Register support interest"}
+      </button>
+    </form>
+  );
+}
+
+function VolunteerForm() {
+  const [form, setForm] = useState(emptyVolunteer);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState("");
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitting(true);
+    setErrors({});
+    setSuccess("");
+    try {
+      const response = await fetch("/api/interest/volunteer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setErrors(data.errors ?? { form: data.error ?? "Something went wrong." });
+        return;
+      }
+      setSuccess(data.message);
+      setForm(emptyVolunteer);
+    } catch {
+      setErrors({ form: "We could not send the form. Please try again." });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (success) {
+    return (
+      <div className="form-card">
+        <p className="form-success" role="status">
+          {success}
+        </p>
+        <button
+          className="btn btn-dark"
+          type="button"
+          style={{ marginTop: 16 }}
+          onClick={() => setSuccess("")}
+        >
+          Send another volunteer enquiry
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="form-card" onSubmit={onSubmit} noValidate>
+      <div className="form-grid two">
+        <Field label="Name" error={errors.name} required>
+          <input
+            name="name"
+            autoComplete="name"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            required
+          />
+        </Field>
+        <Field label="Email" error={errors.email} required>
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            required
+          />
+        </Field>
+        <Field label="Phone" error={errors.phone} hint="Optional">
+          <input
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          />
+        </Field>
+        <Field label="Role / interest" error={errors.roleInterest} required>
+          <select
+            name="roleInterest"
+            value={form.roleInterest}
+            onChange={(e) => setForm({ ...form, roleInterest: e.target.value })}
+            required
+          >
+            <option value="">Choose one</option>
+            {VOLUNTEER_ROLES.map((role) => (
+              <option key={role} value={role}>
+                {role}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      <div className="form-grid" style={{ marginTop: 14 }}>
+        <Field
+          label="Brief background / notes"
+          hint="Optional — coaching experience, admin help, or anything else you can offer."
+        >
+          <textarea
+            name="background"
+            value={form.background}
+            onChange={(e) => setForm({ ...form, background: e.target.value })}
+          />
+        </Field>
+        <Field label="Availability" error={errors.availability} required>
+          <textarea
+            name="availability"
+            value={form.availability}
+            onChange={(e) => setForm({ ...form, availability: e.target.value })}
+            required
+          />
+        </Field>
+      </div>
+
+      <label className="consent" style={{ marginTop: 16 }}>
+        <input
+          type="checkbox"
+          checked={form.consent}
+          onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+          required
+        />
+        <span>
+          I&apos;m happy for Chances Community Football Academy to contact me about
+          volunteering
+        </span>
+      </label>
+      {errors.consent ? <p className="error">{errors.consent}</p> : null}
+
+      <div className="hp" aria-hidden="true">
+        <label>
+          Website
+          <input
+            tabIndex={-1}
+            autoComplete="off"
+            value={form.website}
+            onChange={(e) => setForm({ ...form, website: e.target.value })}
+          />
+        </label>
+      </div>
+
+      {errors.form ? <p className="error">{errors.form}</p> : null}
+
+      <button className="btn btn-gold" type="submit" disabled={submitting} style={{ marginTop: 18, width: "100%" }}>
+        {submitting ? "Sending…" : "Register volunteer interest"}
       </button>
     </form>
   );

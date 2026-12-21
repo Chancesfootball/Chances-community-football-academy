@@ -4,12 +4,13 @@ import { useState } from "react";
 import { BrandMark } from "./BrandMark";
 
 const LINKS = [
+  { href: "#why", label: "Why we do this" },
   { href: "#how", label: "How it works" },
   { href: "#sessions", label: "Sessions" },
   { href: "#who", label: "Who it's for" },
   { href: "#faq", label: "FAQ" },
   { href: "#register", label: "Player form" },
-  { href: "#refer", label: "Referrer form" },
+  { href: "#support", label: "Support" },
 ];
 
 export function SiteHeader() {

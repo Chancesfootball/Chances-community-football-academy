@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
-import { listPlayerSubmissions, listReferrerSubmissions } from "@/lib/db";
+import {
+  listPlayerSubmissions,
+  listReferrerSubmissions,
+  listSponsorSubmissions,
+  listVolunteerSubmissions,
+} from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -81,8 +86,74 @@ export async function GET(request: Request) {
     return csvResponse(csv, "referrer-support.csv");
   }
 
+  if (type === "sponsor") {
+    const rows = listSponsorSubmissions(statusFilter);
+    const csv = toCsv(
+      [
+        "id",
+        "created_at",
+        "status",
+        "name",
+        "organisation",
+        "email",
+        "phone",
+        "package_type",
+        "block_count",
+        "message",
+        "consent",
+      ],
+      rows.map((row) => [
+        row.id,
+        row.created_at,
+        row.status,
+        row.name,
+        row.organisation,
+        row.email,
+        row.phone,
+        row.package_type,
+        row.block_count,
+        row.message,
+        row.consent ? "yes" : "no",
+      ])
+    );
+    return csvResponse(csv, "sponsor-interest.csv");
+  }
+
+  if (type === "volunteer") {
+    const rows = listVolunteerSubmissions(statusFilter);
+    const csv = toCsv(
+      [
+        "id",
+        "created_at",
+        "status",
+        "name",
+        "email",
+        "phone",
+        "role_interest",
+        "background",
+        "availability",
+        "consent",
+      ],
+      rows.map((row) => [
+        row.id,
+        row.created_at,
+        row.status,
+        row.name,
+        row.email,
+        row.phone,
+        row.role_interest,
+        row.background,
+        row.availability,
+        row.consent ? "yes" : "no",
+      ])
+    );
+    return csvResponse(csv, "volunteer-interest.csv");
+  }
+
   const players = listPlayerSubmissions(statusFilter);
   const referrers = listReferrerSubmissions(statusFilter);
+  const sponsors = listSponsorSubmissions(statusFilter);
+  const volunteers = listVolunteerSubmissions(statusFilter);
   const csv = toCsv(
     [
       "record_type",
@@ -114,6 +185,28 @@ export async function GET(request: Request) {
         row.email,
         row.phone,
         `${row.enquiry_type}: ${row.message}`,
+      ]),
+      ...sponsors.map((row) => [
+        "sponsor",
+        row.id,
+        row.created_at,
+        row.status,
+        row.name,
+        row.email,
+        row.phone,
+        `${row.package_type}${row.block_count ? ` (${row.block_count} blocks)` : ""}${
+          row.message ? `: ${row.message}` : ""
+        }`,
+      ]),
+      ...volunteers.map((row) => [
+        "volunteer",
+        row.id,
+        row.created_at,
+        row.status,
+        row.name,
+        row.email,
+        row.phone,
+        `${row.role_interest}: ${row.availability}`,
       ]),
     ]
   );
