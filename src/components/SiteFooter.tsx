@@ -5,13 +5,13 @@ export function SiteFooter() {
         <div>
           <strong>Chances Community Football Academy</strong>
           <p style={{ marginTop: 8 }}>
-            Free weekly 90-minute sessions in structured 3-month blocks for
-            players aged 12–16 in SE26 and SE20.
+            Free scholarship places and weekly 90-minute sessions in structured
+            3-month blocks for players aged 12–16 in SE26 and SE20.
           </p>
         </div>
         <div>
           <p>SE26 / SE20 · South East London</p>
-          <p>Free weekly sessions.</p>
+          <p>Free scholarship places. Sessions are free.</p>
           <p style={{ marginTop: 8 }}>
             <a href="/privacy">Privacy notice</a>
           </p>

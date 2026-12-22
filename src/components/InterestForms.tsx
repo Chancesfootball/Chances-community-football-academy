@@ -66,7 +66,8 @@ export function InterestForms() {
       <section className="form-block" id="player-form" aria-labelledby="player-form-title">
         <h3 id="player-form-title">Player / Parent Interest Form</h3>
         <p className="muted">
-          For parents and carers registering a player aged 12–16.
+          For parents and carers registering a player aged 12–16 for a free
+          scholarship place.
         </p>
         <PlayerForm />
       </section>
@@ -87,8 +88,8 @@ export function SupportForms() {
       <section className="form-block" id="sponsor" aria-labelledby="sponsor-form-title">
         <h3 id="sponsor-form-title">Supporter / Sponsor Form</h3>
         <p className="muted">
-          For people and organisations who want to fund a player&apos;s place or
-          support the academy financially.
+          For people and organisations who want to fund a player&apos;s free
+          scholarship place or support the academy financially.
         </p>
         <div className="package-grid">
           {SPONSOR_EXAMPLE_PACKAGES.map((item) => (
@@ -339,8 +340,8 @@ function PlayerForm() {
         {submitting ? "Sending…" : "Register interest"}
       </button>
       <p className="muted" style={{ marginTop: 12, fontSize: "0.9rem" }}>
-        We only use these details to contact you about the academy. Sessions are
-        100% free.
+        We only use these details to contact you about the academy. Scholarship
+        places and sessions are free.
       </p>
     </form>
   );
