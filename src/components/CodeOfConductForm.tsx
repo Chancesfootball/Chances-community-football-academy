@@ -17,6 +17,18 @@ const sectionFields = {
   ifNotFollowed: "readIfNotFollowed",
 } as const;
 
+const sectionConfirmations = {
+  commitment: "I have read the commitment section.",
+  attendance: "I have read the attendance and punctuality section.",
+  behaviour: "I have read the behaviour section.",
+  attitude: "I have read the attitude section.",
+  teamwork: "I have read the teamwork and respect section.",
+  principles: "I have read the principles section.",
+  respect: "I have read the respect and inclusion section.",
+  safety: "I have read the safety section.",
+  ifNotFollowed: "I have read what happens if the code is not followed.",
+} as const;
+
 const emptyForm = {
   playerFullName: "",
   playerDob: "",
@@ -131,7 +143,7 @@ export function CodeOfConductForm() {
               checked={form[field]}
               error={errors[field]}
               onChange={(checked) => update(field, checked)}
-              label={`I have read the ${section.title.toLowerCase()} section.`}
+              label={sectionConfirmations[section.id]}
               required
             />
           );
