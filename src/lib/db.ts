@@ -729,7 +729,7 @@ export function insertCodeOfConductSubmission(input: {
         read_commitment, read_attendance, read_behaviour, read_attitude, read_teamwork,
         read_principles, read_respect, read_safety, read_talking, read_if_not_followed, agree_to_follow,
         signature_name, guardian_name, guardian_read
-      ) VALUES (?, 'new', ?, ?, ?, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ?, ?, ?)`
+      ) VALUES (?, 'new', ?, ?, ?, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, ?, ?, ?)`
     )
     .run(
       new Date().toISOString(),

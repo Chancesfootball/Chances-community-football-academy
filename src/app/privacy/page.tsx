@@ -105,7 +105,7 @@ export default function PrivacyPage() {
             <ul>
               <li>
                 <strong>Player:</strong> full name, date of birth or age,
-                confirmation that each section of the code has been read,
+                confirmation that each current section of the code has been read,
                 agreement to follow the code, a typed name as signature, and
                 the date and time of submission.
               </li>

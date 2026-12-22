@@ -139,11 +139,6 @@ export const CODE_OF_CONDUCT_SECTIONS = [
     body: "Football is a team game. Encourage your teammates. Respect opponents, coaches, officials, and the venue. Celebrate effort, not only goals. Help pack away and leave the space as you found it.",
   },
   {
-    id: "principles",
-    title: "Our principles",
-    body: "This academy brings quality football coaching to underprivileged children and uses football to help young people develop strong character. We teach self-development, encourage you to take pride in getting better for its own sake, and help you build social skills. The way you train and treat people should match those aims.",
-  },
-  {
     id: "respect",
     title: "Respect and inclusion",
     body: "Everyone belongs here. Do not bully anyone. Do not discriminate. Do not use abusive language. If you see someone left out or upset, be kind, and tell a coach if you need help.",

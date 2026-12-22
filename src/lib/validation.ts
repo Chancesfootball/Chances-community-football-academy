@@ -644,7 +644,6 @@ export function parseCodeOfConductPayload(body: unknown):
     ["readBehaviour", "Please confirm that you have read the behaviour section."],
     ["readAttitude", "Please confirm that you have read the attitude section."],
     ["readTeamwork", "Please confirm that you have read the teamwork and respect section."],
-    ["readPrinciples", "Please confirm that you have read the principles section."],
     ["readRespect", "Please confirm that you have read the respect and inclusion section."],
     ["readSafety", "Please confirm that you have read the safety section."],
     ["readTalking", "Please confirm that you have read the talking to us section."],

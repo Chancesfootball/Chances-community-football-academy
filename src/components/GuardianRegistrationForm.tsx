@@ -282,11 +282,18 @@ export function GuardianRegistrationForm() {
           error={errors.travelHomeAlone}
           onValue={(value) => update("travelHomeAlone", value)}
         />
-        {form.travelHomeAlone === "no" ? (
-          <Field label="Names of people allowed to collect them" error={errors.collectors} required>
-            <textarea value={form.collectors} onChange={(e) => update("collectors", e.target.value)} required />
-          </Field>
-        ) : null}
+        <Field
+          label="Names of people allowed to collect the player"
+          error={errors.collectors}
+          hint="Required if the player is not allowed to travel home alone."
+          required={form.travelHomeAlone === "no"}
+        >
+          <textarea
+            value={form.collectors}
+            onChange={(e) => update("collectors", e.target.value)}
+            required={form.travelHomeAlone === "no"}
+          />
+        </Field>
         <Field label="Anyone who must not collect them" hint="Optional">
           <textarea value={form.mustNotCollect} onChange={(e) => update("mustNotCollect", e.target.value)} />
         </Field>
