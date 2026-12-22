@@ -1026,6 +1026,13 @@ th {
   background: white;
 }
 
+.rating-options input,
+.choice-row input {
+  width: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+}
+
 .progress-card {
   background: white;
   border: 1px solid var(--line);
