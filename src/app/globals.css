@@ -486,6 +486,36 @@ p {
   color: var(--gold);
 }
 
+.credentials {
+  margin-top: 28px;
+  padding: 22px;
+  background: var(--pitch);
+  color: white;
+  border-radius: var(--radius);
+}
+
+.credentials h3 {
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.credential-strip {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.credential-strip li {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-weight: 800;
+}
+
 .faq-item {
   padding: 0;
   overflow: hidden;
@@ -1111,6 +1141,10 @@ th {
     grid-template-columns: repeat(3, 1fr);
   }
 
+  .credential-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .form-grid.two,
   .package-grid {
     grid-template-columns: 1fr 1fr;
@@ -1143,5 +1177,11 @@ th {
 
   .footer-grid {
     grid-template-columns: 1.4fr 1fr;
+  }
+}
+
+@media (min-width: 980px) {
+  .credential-strip {
+    grid-template-columns: repeat(4, 1fr);
   }
 }

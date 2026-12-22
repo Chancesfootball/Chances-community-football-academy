@@ -3,6 +3,13 @@ import { PrivacyNote } from "@/components/PrivacyNote";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
+const CREDENTIALS = [
+  "FA Level 1 and UEFA C coaches",
+  "Enhanced DBS",
+  "FA Safeguarding",
+  "First Aid",
+] as const;
+
 const FAQS = [
   {
     q: "Does it cost anything?",
@@ -170,6 +177,14 @@ export default function HomePage() {
                   development.
                 </p>
               </article>
+            </div>
+            <div className="credentials">
+              <h3>Coaching and safeguarding</h3>
+              <ul className="credential-strip">
+                {CREDENTIALS.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
