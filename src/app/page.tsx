@@ -70,6 +70,21 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section className="section section-alt" id="mission">
+          <div className="wrap">
+            <h2>Our mission</h2>
+            <blockquote className="mission-statement">
+              <p>
+                Our mission is to bring quality football coaching to
+                underprivileged children and to use football to help them develop
+                strong character. We teach self-development, encourage them to
+                take pride in getting better for its own sake, and help them
+                build social skills.
+              </p>
+            </blockquote>
+          </div>
+        </section>
+
         <section className="section" id="why">
           <div className="wrap">
             <h2>Why we do this</h2>
