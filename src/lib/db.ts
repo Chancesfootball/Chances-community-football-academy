@@ -108,12 +108,35 @@ export type GuardianRegistration = {
   signature_name: string;
 };
 
+export type CodeOfConductSubmission = {
+  id: number;
+  created_at: string;
+  status: SubmissionStatus;
+  player_full_name: string;
+  player_dob: string | null;
+  player_age: number | null;
+  read_commitment: number;
+  read_attendance: number;
+  read_behaviour: number;
+  read_attitude: number;
+  read_teamwork: number;
+  read_principles: number;
+  read_respect: number;
+  read_safety: number;
+  read_if_not_followed: number;
+  agree_to_follow: number;
+  signature_name: string;
+  guardian_name: string | null;
+  guardian_read: number;
+};
+
 const STATUS_TABLES: Record<SubmissionType, string> = {
   player: "player_submissions",
   referrer: "referrer_submissions",
   sponsor: "sponsor_submissions",
   volunteer: "volunteer_submissions",
   guardian: "guardian_registrations",
+  conduct: "code_of_conduct_submissions",
 };
 
 type GlobalDb = typeof globalThis & { __chancesDb?: Database.Database };
@@ -238,6 +261,28 @@ function openDatabase() {
       privacy_read INTEGER NOT NULL,
       accuracy_declaration INTEGER NOT NULL,
       signature_name TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS code_of_conduct_submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      player_full_name TEXT NOT NULL,
+      player_dob TEXT,
+      player_age INTEGER,
+      read_commitment INTEGER NOT NULL,
+      read_attendance INTEGER NOT NULL,
+      read_behaviour INTEGER NOT NULL,
+      read_attitude INTEGER NOT NULL,
+      read_teamwork INTEGER NOT NULL,
+      read_principles INTEGER NOT NULL,
+      read_respect INTEGER NOT NULL,
+      read_safety INTEGER NOT NULL,
+      read_if_not_followed INTEGER NOT NULL,
+      agree_to_follow INTEGER NOT NULL,
+      signature_name TEXT NOT NULL,
+      guardian_name TEXT,
+      guardian_read INTEGER NOT NULL
     );
   `);
   return db;
@@ -539,6 +584,36 @@ export function listVolunteerSubmissions(status?: string) {
     .all() as VolunteerSubmission[];
 }
 
+export function insertCodeOfConductSubmission(input: {
+  playerFullName: string;
+  playerDob: string | null;
+  playerAge: number | null;
+  guardianName: string | null;
+  guardianRead: boolean;
+  signatureName: string;
+}) {
+  const db = getDb();
+  const result = db
+    .prepare(
+      `INSERT INTO code_of_conduct_submissions (
+        created_at, status, player_full_name, player_dob, player_age,
+        read_commitment, read_attendance, read_behaviour, read_attitude, read_teamwork,
+        read_principles, read_respect, read_safety, read_if_not_followed, agree_to_follow,
+        signature_name, guardian_name, guardian_read
+      ) VALUES (?, 'new', ?, ?, ?, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ?, ?, ?)`
+    )
+    .run(
+      new Date().toISOString(),
+      input.playerFullName,
+      input.playerDob,
+      input.playerAge,
+      input.signatureName,
+      input.guardianName,
+      input.guardianRead ? 1 : 0
+    );
+  return Number(result.lastInsertRowid);
+}
+
 export function listGuardianRegistrations(status?: string) {
   const db = getDb();
   if (status && status !== "all") {
@@ -553,6 +628,22 @@ export function listGuardianRegistrations(status?: string) {
       `SELECT * FROM guardian_registrations ORDER BY datetime(created_at) DESC, id DESC`
     )
     .all() as GuardianRegistration[];
+}
+
+export function listCodeOfConductSubmissions(status?: string) {
+  const db = getDb();
+  if (status && status !== "all") {
+    return db
+      .prepare(
+        `SELECT * FROM code_of_conduct_submissions WHERE status = ? ORDER BY datetime(created_at) DESC, id DESC`
+      )
+      .all(status) as CodeOfConductSubmission[];
+  }
+  return db
+    .prepare(
+      `SELECT * FROM code_of_conduct_submissions ORDER BY datetime(created_at) DESC, id DESC`
+    )
+    .all() as CodeOfConductSubmission[];
 }
 
 export function deleteSubmission(type: SubmissionType, id: number) {

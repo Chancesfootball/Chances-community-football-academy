@@ -19,7 +19,8 @@ export function middleware(request: NextRequest) {
   if (
     pathname.startsWith("/admin") ||
     isAdminApi ||
-    pathname.startsWith("/guardian-registration")
+    pathname.startsWith("/guardian-registration") ||
+    pathname.startsWith("/code-of-conduct")
   ) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("Cache-Control", "no-store");
@@ -34,5 +35,7 @@ export const config = {
     "/api/admin/:path*",
     "/guardian-registration",
     "/guardian-registration/:path*",
+    "/code-of-conduct",
+    "/code-of-conduct/:path*",
   ],
 };

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/auth";
 import {
   deleteSubmission,
+  listCodeOfConductSubmissions,
   listGuardianRegistrations,
   listPlayerSubmissions,
   listReferrerSubmissions,
@@ -35,6 +36,8 @@ export async function GET(request: Request) {
     type === "all" || type === "volunteer" ? listVolunteerSubmissions(statusFilter) : [];
   const guardians =
     type === "all" || type === "guardian" ? listGuardianRegistrations(statusFilter) : [];
+  const conduct =
+    type === "all" || type === "conduct" ? listCodeOfConductSubmissions(statusFilter) : [];
 
   return NextResponse.json({
     players: players.map((row) => ({
@@ -59,6 +62,20 @@ export async function GET(request: Request) {
       photo_video_consent: Boolean(row.photo_video_consent),
       privacy_read: Boolean(row.privacy_read),
       accuracy_declaration: Boolean(row.accuracy_declaration),
+    })),
+    conduct: conduct.map((row) => ({
+      ...row,
+      read_commitment: Boolean(row.read_commitment),
+      read_attendance: Boolean(row.read_attendance),
+      read_behaviour: Boolean(row.read_behaviour),
+      read_attitude: Boolean(row.read_attitude),
+      read_teamwork: Boolean(row.read_teamwork),
+      read_principles: Boolean(row.read_principles),
+      read_respect: Boolean(row.read_respect),
+      read_safety: Boolean(row.read_safety),
+      read_if_not_followed: Boolean(row.read_if_not_followed),
+      agree_to_follow: Boolean(row.agree_to_follow),
+      guardian_read: Boolean(row.guardian_read),
     })),
   });
 }

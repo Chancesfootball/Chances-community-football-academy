@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
 import {
+  listCodeOfConductSubmissions,
   listGuardianRegistrations,
   listPlayerSubmissions,
   listReferrerSubmissions,
   listSponsorSubmissions,
   listVolunteerSubmissions,
 } from "@/lib/db";
-import type { GuardianRegistration } from "@/lib/db";
+import type { CodeOfConductSubmission, GuardianRegistration } from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -157,11 +158,17 @@ export async function GET(request: Request) {
     return csvResponse(guardianCsv(rows), "guardian-registrations.csv");
   }
 
+  if (type === "conduct") {
+    const rows = listCodeOfConductSubmissions(statusFilter);
+    return csvResponse(conductCsv(rows), "code-of-conduct.csv");
+  }
+
   const players = listPlayerSubmissions(statusFilter);
   const referrers = listReferrerSubmissions(statusFilter);
   const sponsors = listSponsorSubmissions(statusFilter);
   const volunteers = listVolunteerSubmissions(statusFilter);
   const guardians = listGuardianRegistrations(statusFilter);
+  const conduct = listCodeOfConductSubmissions(statusFilter);
   const csv = toCsv(
     [
       "record_type",
@@ -225,6 +232,16 @@ export async function GET(request: Request) {
         row.guardian_email,
         row.guardian_phone,
         `Player ${row.player_full_name}`,
+      ]),
+      ...conduct.map((row) => [
+        "conduct",
+        row.id,
+        row.created_at,
+        row.status,
+        row.player_full_name,
+        "",
+        "",
+        `Code of conduct signed by ${row.signature_name}`,
       ]),
     ]
   );
@@ -330,6 +347,53 @@ function guardianCsv(rows: GuardianRegistration[]) {
       row.privacy_read ? "yes" : "no",
       row.accuracy_declaration ? "yes" : "no",
       row.signature_name,
+    ])
+  );
+}
+
+function conductCsv(rows: CodeOfConductSubmission[]) {
+  return toCsv(
+    [
+      "id",
+      "created_at",
+      "status",
+      "player_full_name",
+      "player_dob",
+      "player_age",
+      "read_commitment",
+      "read_attendance",
+      "read_behaviour",
+      "read_attitude",
+      "read_teamwork",
+      "read_principles",
+      "read_respect",
+      "read_safety",
+      "read_if_not_followed",
+      "agree_to_follow",
+      "signature_name",
+      "guardian_name",
+      "guardian_read",
+    ],
+    rows.map((row) => [
+      row.id,
+      row.created_at,
+      row.status,
+      row.player_full_name,
+      row.player_dob,
+      row.player_age,
+      row.read_commitment ? "yes" : "no",
+      row.read_attendance ? "yes" : "no",
+      row.read_behaviour ? "yes" : "no",
+      row.read_attitude ? "yes" : "no",
+      row.read_teamwork ? "yes" : "no",
+      row.read_principles ? "yes" : "no",
+      row.read_respect ? "yes" : "no",
+      row.read_safety ? "yes" : "no",
+      row.read_if_not_followed ? "yes" : "no",
+      row.agree_to_follow ? "yes" : "no",
+      row.signature_name,
+      row.guardian_name,
+      row.guardian_read ? "yes" : "no",
     ])
   );
 }

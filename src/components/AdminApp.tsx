@@ -105,7 +105,29 @@ type GuardianRow = {
   signature_name: string;
 };
 
-type RecordType = "player" | "referrer" | "sponsor" | "volunteer" | "guardian";
+type ConductRow = {
+  id: number;
+  created_at: string;
+  status: string;
+  player_full_name: string;
+  player_dob: string | null;
+  player_age: number | null;
+  read_commitment: boolean;
+  read_attendance: boolean;
+  read_behaviour: boolean;
+  read_attitude: boolean;
+  read_teamwork: boolean;
+  read_principles: boolean;
+  read_respect: boolean;
+  read_safety: boolean;
+  read_if_not_followed: boolean;
+  agree_to_follow: boolean;
+  signature_name: string;
+  guardian_name: string | null;
+  guardian_read: boolean;
+};
+
+type RecordType = "player" | "referrer" | "sponsor" | "volunteer" | "guardian" | "conduct";
 
 export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: boolean }) {
   const [authenticated, setAuthenticated] = useState(initiallyAuthenticated);
@@ -118,7 +140,9 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
   const [sponsors, setSponsors] = useState<SponsorRow[]>([]);
   const [volunteers, setVolunteers] = useState<VolunteerRow[]>([]);
   const [guardians, setGuardians] = useState<GuardianRow[]>([]);
+  const [conduct, setConduct] = useState<ConductRow[]>([]);
   const [openGuardianId, setOpenGuardianId] = useState<number | null>(null);
+  const [openConductId, setOpenConductId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -144,6 +168,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
       setSponsors(data.sponsors ?? []);
       setVolunteers(data.volunteers ?? []);
       setGuardians(data.guardians ?? []);
+      setConduct(data.conduct ?? []);
     } catch {
       setError("Could not load submissions.");
     } finally {
@@ -180,7 +205,9 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
     setSponsors([]);
     setVolunteers([]);
     setGuardians([]);
+    setConduct([]);
     setOpenGuardianId(null);
+    setOpenConductId(null);
   }
 
   async function updateStatus(recordType: RecordType, id: number, nextStatus: string) {
@@ -214,7 +241,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
             Admin
           </h1>
           <p className="muted" style={{ marginBottom: 16 }}>
-            Sign in to view player, referrer, sponsor, volunteer and guardian submissions.
+            Sign in to view player, referrer, sponsor, volunteer, guardian and code of conduct submissions.
           </p>
           <label>
             Password
@@ -242,7 +269,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
           <div>
             <strong className="display">Academy admin</strong>
             <div className="muted" style={{ color: "#d7e6de" }}>
-              Player interest, referrals, sponsorship, volunteering and guardian registrations
+              Player interest, referrals, sponsorship, volunteering, guardian registrations and codes of conduct
             </div>
           </div>
           <button className="btn btn-ghost" type="button" onClick={onLogout}>
@@ -262,6 +289,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
                 <option value="sponsor">Supporter / sponsor</option>
                 <option value="volunteer">Volunteer coach / support staff</option>
                 <option value="guardian">Guardian registration</option>
+                <option value="conduct">Code of conduct</option>
               </select>
             </label>
             <label>
@@ -484,7 +512,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
         ) : null}
 
         {type === "all" || type === "guardian" ? (
-          <section className="admin-table-wrap">
+          <section className="admin-table-wrap" style={{ marginBottom: 20 }}>
             <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
               Guardian registrations
             </h2>
@@ -524,8 +552,120 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
             )}
           </section>
         ) : null}
+
+        {type === "all" || type === "conduct" ? (
+          <section className="admin-table-wrap">
+            <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
+              Code of conduct
+            </h2>
+            {conduct.length === 0 ? (
+              <p className="empty">No code of conduct submissions match these filters.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Received</th>
+                    <th>Player</th>
+                    <th>Age / date of birth</th>
+                    <th>Signature</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {conduct.map((row) => (
+                    <ConductRows
+                      key={row.id}
+                      row={row}
+                      open={openConductId === row.id}
+                      onToggle={() =>
+                        setOpenConductId((current) => (current === row.id ? null : row.id))
+                      }
+                      onStatus={(next) => void updateStatus("conduct", row.id, next)}
+                      onDelete={() => {
+                        if (window.confirm("Delete this code of conduct submission?")) {
+                          void deleteRecord("conduct", row.id);
+                        }
+                      }}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        ) : null}
       </main>
     </div>
+  );
+}
+
+function ConductRows({
+  row,
+  open,
+  onToggle,
+  onStatus,
+  onDelete,
+}: {
+  row: ConductRow;
+  open: boolean;
+  onToggle: () => void;
+  onStatus: (value: string) => void;
+  onDelete: () => void;
+}) {
+  return (
+    <>
+      <tr>
+        <td>{formatDate(row.created_at)}</td>
+        <td>{row.player_full_name}</td>
+        <td>
+          {row.player_age ?? "—"}
+          <div className="muted">{row.player_dob || "Date of birth not given"}</div>
+        </td>
+        <td>{row.signature_name}</td>
+        <td>
+          <StatusSelect value={row.status} onChange={onStatus} />
+        </td>
+        <td>
+          <button className="btn btn-dark admin-inline-btn" type="button" onClick={onToggle}>
+            {open ? "Hide details" : "View details"}
+          </button>
+        </td>
+      </tr>
+      {open ? (
+        <tr>
+          <td colSpan={6}>
+            <div className="guardian-details">
+              <DetailGroup title="Player">
+                <Detail label="Full name" value={row.player_full_name} />
+                <Detail label="Date of birth" value={row.player_dob} />
+                <Detail label="Age" value={row.player_age == null ? null : String(row.player_age)} />
+                <Detail label="Signature" value={row.signature_name} />
+                <Detail label="Submitted" value={formatDate(row.created_at)} />
+              </DetailGroup>
+              <DetailGroup title="Confirmations">
+                <Detail label="Commitment" value={yesNo(row.read_commitment)} />
+                <Detail label="Attendance and punctuality" value={yesNo(row.read_attendance)} />
+                <Detail label="Behaviour" value={yesNo(row.read_behaviour)} />
+                <Detail label="Attitude" value={yesNo(row.read_attitude)} />
+                <Detail label="Teamwork and respect" value={yesNo(row.read_teamwork)} />
+                <Detail label="Principles" value={yesNo(row.read_principles)} />
+                <Detail label="Respect and inclusion" value={yesNo(row.read_respect)} />
+                <Detail label="Safety" value={yesNo(row.read_safety)} />
+                <Detail label="If the code is not followed" value={yesNo(row.read_if_not_followed)} />
+                <Detail label="Agreed to follow the code" value={yesNo(row.agree_to_follow)} />
+              </DetailGroup>
+              <DetailGroup title="Parent or guardian">
+                <Detail label="Name" value={row.guardian_name} />
+                <Detail label="Has read the code" value={yesNo(row.guardian_read)} />
+              </DetailGroup>
+              <button className="btn btn-dark admin-inline-btn" type="button" onClick={onDelete}>
+                Delete submission
+              </button>
+            </div>
+          </td>
+        </tr>
+      ) : null}
+    </>
   );
 }
 

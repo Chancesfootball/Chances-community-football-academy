@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Privacy notice | Chances Community Football Academy",
   description:
-    "How Chances Community Football Academy collects and uses personal details from interest forms and guardian registration in Sydenham (SE26) and Penge/Anerley (SE20).",
+    "How Chances Community Football Academy collects and uses personal details from interest forms, guardian registration, and the player code of conduct in Sydenham (SE26) and Penge/Anerley (SE20).",
 };
 
 export default function PrivacyPage() {
@@ -98,6 +98,22 @@ export default function PrivacyPage() {
                 typed name as signature, and the date and time of submission.
               </li>
             </ul>
+            <p>
+              Players may also complete a private code of conduct form. That
+              form collects:
+            </p>
+            <ul>
+              <li>
+                <strong>Player:</strong> full name, date of birth or age,
+                confirmation that each section of the code has been read,
+                agreement to follow the code, a typed name as signature, and
+                the date and time of submission.
+              </li>
+              <li>
+                <strong>Parent or guardian, if given:</strong> optional name
+                and optional confirmation that they have also read the code.
+              </li>
+            </ul>
 
             <h2>Why we collect it</h2>
             <p>
@@ -106,8 +122,9 @@ export default function PrivacyPage() {
               volunteering. We use guardian registration details to register a
               player who is joining, contact their parent or guardian, keep the
               player safe during sessions, and follow the collection
-              arrangements they give us. We only ask for what we need to reply
-              and run the academy.
+              arrangements they give us. We use code of conduct details to
+              record that a player has read the code and agreed to follow it.
+              We only ask for what we need to reply and run the academy.
             </p>
 
             <h2>Who we share it with</h2>
@@ -123,8 +140,9 @@ export default function PrivacyPage() {
               block, or for as long as someone stays involved with the academy.
               We keep guardian registration details for as long as the player
               is involved with the academy, and for a short time afterwards if
-              we still need them to answer a question about that player. After
-              that, we delete them.
+              we still need them to answer a question about that player. We
+              keep code of conduct forms for as long as the player is involved
+              with the academy. After that, we delete them.
             </p>
 
             <h2>Your rights</h2>

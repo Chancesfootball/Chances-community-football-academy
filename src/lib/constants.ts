@@ -73,6 +73,55 @@ export const SUBMISSION_TYPES = [
   "sponsor",
   "volunteer",
   "guardian",
+  "conduct",
+] as const;
+
+export const CODE_OF_CONDUCT_SECTIONS = [
+  {
+    id: "commitment",
+    title: "Commitment",
+    body: "We want you to commit to the academy and to getting better. Turn up ready to learn, try your best, and keep going when something is hard. Improving takes time. We care that you keep showing up for yourself and for the team.",
+  },
+  {
+    id: "attendance",
+    title: "Attendance and punctuality",
+    body: "Come to sessions on time and ready to start. If you cannot attend, or you will be late, tell the academy in advance so we can plan. If something unexpected happens, let us know as soon as you can.",
+  },
+  {
+    id: "behaviour",
+    title: "Behaviour on and off the pitch",
+    body: "How you act matters in training, when you arrive, and when you leave. Play fairly. Do not fight, spit, or damage the venue. Look after the way the academy is seen in the local community.",
+  },
+  {
+    id: "attitude",
+    title: "Attitude",
+    body: "Listen to coaches. Give full effort. Accept decisions, even when you disagree. You can ask questions calmly. A good attitude helps you and everyone around you.",
+  },
+  {
+    id: "teamwork",
+    title: "Teamwork and respect",
+    body: "Football is a team game. Encourage your teammates. Respect opponents, coaches, officials, and the venue. Celebrate effort, not only goals. Help pack away and leave the space as you found it.",
+  },
+  {
+    id: "principles",
+    title: "Our principles",
+    body: "This academy brings quality football coaching to underprivileged children and uses football to help young people develop strong character. We teach self-development, encourage you to take pride in getting better for its own sake, and help you build social skills. The way you train and treat people should match those aims.",
+  },
+  {
+    id: "respect",
+    title: "Respect and inclusion",
+    body: "Everyone belongs here. Do not bully anyone. Do not discriminate. Do not use abusive language. If you see someone left out or upset, be kind, and tell a coach if you need help.",
+  },
+  {
+    id: "safety",
+    title: "Safety",
+    body: "Follow instructions from coaches. Wear suitable clothing, and shin pads if you have them. Look after equipment, including goals, balls, and bibs. Tell a coach if you or someone else is hurt, or if something feels unsafe.",
+  },
+  {
+    id: "ifNotFollowed",
+    title: "If the code is not followed",
+    body: "If the code is not followed, a coach will talk with you calmly and explain what needs to change. We may also speak with your parent or guardian. If the behaviour continues, or if it is serious, we may ask you to sit out of a session or take a break from the academy. We will always try to be fair and proportionate. The aim is to help you get back on track.",
+  },
 ] as const;
 
 export const YES_NO = ["yes", "no"] as const;

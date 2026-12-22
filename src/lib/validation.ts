@@ -582,6 +582,97 @@ export function parseGuardianPayload(body: unknown):
   };
 }
 
+export type CodeOfConductInput = {
+  playerFullName: string;
+  playerDob: string | null;
+  playerAge: number | null;
+  guardianName: string | null;
+  guardianRead: boolean;
+  signatureName: string;
+};
+
+export function parseCodeOfConductPayload(body: unknown):
+  | { ok: true; data: CodeOfConductInput }
+  | { ok: false; errors: FieldErrors } {
+  const input = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const errors: FieldErrors = {};
+
+  if (asString(input.website)) {
+    return { ok: false, errors: { form: "Unable to submit this form." } };
+  }
+
+  const playerFullName = clip(asString(input.playerFullName), 120);
+  const playerDob = clip(asString(input.playerDob), 10);
+  const playerAgeRaw = asString(String(input.playerAge ?? ""));
+  const playerAge = playerAgeRaw ? Number(playerAgeRaw) : null;
+  const guardianName = clip(asString(input.guardianName), 120);
+  const guardianRead = asBool(input.guardianRead);
+  const signatureName = clip(asString(input.signatureName), 120);
+
+  if (playerFullName.length < 2) errors.playerFullName = "Please enter the player's full name.";
+
+  const ageFromDate = playerDob ? ageFromDob(playerDob) : null;
+  if (playerDob && ageFromDate == null) {
+    errors.playerDob = "Please enter a valid date of birth, or leave it blank and enter an age.";
+  } else if (ageFromDate != null && (ageFromDate < 12 || ageFromDate > 16)) {
+    errors.playerDob = "This form is for players aged 12 to 16.";
+  }
+
+  if (playerAgeRaw && (!Number.isInteger(playerAge) || (playerAge ?? 0) < 12 || (playerAge ?? 0) > 16)) {
+    errors.playerAge = "Please choose an age between 12 and 16, or leave it blank and enter a date of birth.";
+  }
+
+  if (!playerDob && !playerAgeRaw) {
+    errors.playerDob = "Please enter the player's date of birth or age.";
+    errors.playerAge = "Please enter the player's date of birth or age.";
+  }
+
+  if (ageFromDate != null && playerAge != null && ageFromDate !== playerAge) {
+    errors.playerAge = "Please check that the age matches the date of birth.";
+  }
+
+  const sectionChecks: Array<[string, string]> = [
+    ["readCommitment", "Please confirm that you have read the commitment section."],
+    ["readAttendance", "Please confirm that you have read the attendance and punctuality section."],
+    ["readBehaviour", "Please confirm that you have read the behaviour section."],
+    ["readAttitude", "Please confirm that you have read the attitude section."],
+    ["readTeamwork", "Please confirm that you have read the teamwork and respect section."],
+    ["readPrinciples", "Please confirm that you have read the principles section."],
+    ["readRespect", "Please confirm that you have read the respect and inclusion section."],
+    ["readSafety", "Please confirm that you have read the safety section."],
+    ["readIfNotFollowed", "Please confirm that you have read what happens if the code is not followed."],
+  ];
+  for (const [key, message] of sectionChecks) {
+    if (!asBool(input[key])) errors[key] = message;
+  }
+  if (!asBool(input.agreeToFollow)) {
+    errors.agreeToFollow = "Please confirm that you agree to follow this code of conduct.";
+  }
+  if (signatureName.length < 2) {
+    errors.signatureName = "Please type the player's full name as the signature.";
+  }
+  if (guardianRead && guardianName.length < 2) {
+    errors.guardianName = "Please enter the parent or guardian's name, or leave the guardian confirmation unticked.";
+  }
+  if (guardianName && !guardianRead) {
+    errors.guardianRead = "Please confirm that the parent or guardian has read the code, or leave the guardian name blank.";
+  }
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  return {
+    ok: true,
+    data: {
+      playerFullName,
+      playerDob: playerDob || null,
+      playerAge: playerAge ?? ageFromDate,
+      guardianName: guardianName || null,
+      guardianRead,
+      signatureName,
+    },
+  };
+}
+
 export function parseStatus(value: unknown): SubmissionStatus | null {
   return typeof value === "string" &&
     (SUBMISSION_STATUSES as readonly string[]).includes(value)
