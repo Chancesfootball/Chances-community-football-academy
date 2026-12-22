@@ -33,9 +33,9 @@ export default function PrivacyPage() {
 
             <h2>Who we are</h2>
             <p>
-              {ACADEMY_NAME} offers free scholarship places and free weekly
-              football sessions for players aged 12–16 in Sydenham and
-              Penge/Anerley (SE26 and SE20), South East London.
+              {ACADEMY_NAME} runs free weekly football sessions for players aged
+              12–16 in Sydenham and Penge/Anerley (SE26 and SE20), South East
+              London.
             </p>
 
             <h2>What we collect</h2>
@@ -145,8 +145,8 @@ export default function PrivacyPage() {
 
             <h2>Why we collect it</h2>
             <p>
-              We use interest form details to organise free scholarship places
-              and football sessions, handle referrals, arrange sponsorships, and
+              We use interest form details to organise free football sessions,
+              handle referrals, arrange sponsorships, and
               coordinate volunteering. We use guardian registration details to
               register a player who is joining, contact their parent or
               guardian, keep the player safe during sessions, and follow the

@@ -332,21 +332,6 @@ p {
   margin-bottom: 28px;
 }
 
-.mission-statement {
-  margin: 0;
-  background: var(--pitch);
-  color: white;
-  border-radius: var(--radius);
-  padding: 24px 22px;
-  box-shadow: var(--shadow);
-}
-
-.mission-statement p {
-  font-size: clamp(1.05rem, 2.4vw, 1.28rem);
-  line-height: 1.55;
-  max-width: 46rem;
-}
-
 .steps,
 .cards,
 .cred-grid,

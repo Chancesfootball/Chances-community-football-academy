@@ -35,8 +35,8 @@ export const SPONSOR_EXAMPLE_PACKAGES = [
   },
   {
     price: "£240",
-    title: "Sponsor a player's scholarship for a 3-month block — £240",
-    summary: "Cover one player's free scholarship place for a full 3-month block.",
+    title: "Sponsor a player's 3-month block — £240",
+    summary: "Cover one player's place for a full 3-month block.",
   },
   {
     price: "£1,500",
@@ -47,7 +47,7 @@ export const SPONSOR_EXAMPLE_PACKAGES = [
 
 export const SPONSOR_PACKAGES = [
   "Buy a player's boots and shin guards — £100",
-  "Sponsor a player's scholarship for a 3-month block — £240",
+  "Sponsor a player's 3-month block — £240",
   "Pitch hire for a 3-month block — £1,500",
   "Sponsor multiple blocks",
   "General financial support",
@@ -55,7 +55,7 @@ export const SPONSOR_PACKAGES = [
 ] as const;
 
 export const LEGACY_SPONSOR_PACKAGES = [
-  "Sponsor a player's 3-month block — £240",
+  "Sponsor a player's scholarship for a 3-month block — £240",
 ] as const;
 
 export const SPONSOR_EMAIL_LABELS: Record<string, string> = {
