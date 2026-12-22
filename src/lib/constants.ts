@@ -67,7 +67,15 @@ export const VOLUNTEER_ROLES = ["Coach", "Support Staff", "Other"] as const;
 
 export const SUBMISSION_STATUSES = ["new", "contacted", "enrolled", "closed"] as const;
 
-export const SUBMISSION_TYPES = ["player", "referrer", "sponsor", "volunteer"] as const;
+export const SUBMISSION_TYPES = [
+  "player",
+  "referrer",
+  "sponsor",
+  "volunteer",
+  "guardian",
+] as const;
+
+export const YES_NO = ["yes", "no"] as const;
 
 export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
 export type SessionTime = (typeof SESSION_TIMES)[number];
@@ -76,3 +84,4 @@ export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
 export type SponsorPackage = (typeof SPONSOR_PACKAGES)[number];
 export type VolunteerRole = (typeof VOLUNTEER_ROLES)[number];
 export type SubmissionType = (typeof SUBMISSION_TYPES)[number];
+export type YesNo = (typeof YES_NO)[number];

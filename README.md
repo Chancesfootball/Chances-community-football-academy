@@ -12,6 +12,7 @@ Public website and interest forms for free weekly football training for 12–16s
 - SQLite persistence for every submission
 - Optional email alerts for every new enquiry
 - UK GDPR privacy notice at `/privacy`
+- Private guardian registration form at `/guardian-registration` (not linked from public pages)
 - Password-protected `/admin` view with filters and CSV export
 
 ## Local setup

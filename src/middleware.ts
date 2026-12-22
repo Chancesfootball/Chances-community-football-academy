@@ -16,7 +16,11 @@ export function middleware(request: NextRequest) {
   }
 
   const response = NextResponse.next();
-  if (pathname.startsWith("/admin") || isAdminApi) {
+  if (
+    pathname.startsWith("/admin") ||
+    isAdminApi ||
+    pathname.startsWith("/guardian-registration")
+  ) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("Cache-Control", "no-store");
   }
@@ -24,5 +28,11 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"],
+  matcher: [
+    "/admin",
+    "/admin/:path*",
+    "/api/admin/:path*",
+    "/guardian-registration",
+    "/guardian-registration/:path*",
+  ],
 };

@@ -55,7 +55,57 @@ type VolunteerRow = {
   availability: string;
 };
 
-type RecordType = "player" | "referrer" | "sponsor" | "volunteer";
+type GuardianRow = {
+  id: number;
+  created_at: string;
+  status: string;
+  player_full_name: string;
+  player_dob: string;
+  player_address: string;
+  player_postcode: string;
+  player_school: string | null;
+  guardian_full_name: string;
+  guardian_relationship: string;
+  guardian_phone: string;
+  guardian_email: string;
+  guardian_address: string | null;
+  parental_responsibility: boolean;
+  second_guardian_name: string | null;
+  second_guardian_relationship: string | null;
+  second_guardian_phone: string | null;
+  second_guardian_email: string | null;
+  emergency1_name: string;
+  emergency1_relationship: string;
+  emergency1_phone: string;
+  emergency2_name: string | null;
+  emergency2_relationship: string | null;
+  emergency2_phone: string | null;
+  medical_conditions: string;
+  medical_conditions_details: string | null;
+  allergies: string;
+  allergies_details: string | null;
+  medication: string;
+  medication_details: string | null;
+  medication_brought: string | null;
+  asthma_inhaler: string;
+  asthma_inhaler_details: string | null;
+  injuries_last_12_months: string;
+  injuries_details: string | null;
+  additional_needs: string;
+  additional_needs_details: string | null;
+  first_aid_consent: boolean;
+  travel_home_alone: string;
+  collectors: string | null;
+  must_not_collect: string | null;
+  if_nobody_collects: string | null;
+  take_part_consent: boolean;
+  photo_video_consent: boolean;
+  privacy_read: boolean;
+  accuracy_declaration: boolean;
+  signature_name: string;
+};
+
+type RecordType = "player" | "referrer" | "sponsor" | "volunteer" | "guardian";
 
 export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: boolean }) {
   const [authenticated, setAuthenticated] = useState(initiallyAuthenticated);
@@ -67,6 +117,8 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
   const [referrers, setReferrers] = useState<ReferrerRow[]>([]);
   const [sponsors, setSponsors] = useState<SponsorRow[]>([]);
   const [volunteers, setVolunteers] = useState<VolunteerRow[]>([]);
+  const [guardians, setGuardians] = useState<GuardianRow[]>([]);
+  const [openGuardianId, setOpenGuardianId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -91,6 +143,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
       setReferrers(data.referrers ?? []);
       setSponsors(data.sponsors ?? []);
       setVolunteers(data.volunteers ?? []);
+      setGuardians(data.guardians ?? []);
     } catch {
       setError("Could not load submissions.");
     } finally {
@@ -126,6 +179,8 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
     setReferrers([]);
     setSponsors([]);
     setVolunteers([]);
+    setGuardians([]);
+    setOpenGuardianId(null);
   }
 
   async function updateStatus(recordType: RecordType, id: number, nextStatus: string) {
@@ -133,6 +188,15 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type: recordType, id, status: nextStatus }),
+    });
+    if (response.ok) void load();
+  }
+
+  async function deleteRecord(recordType: RecordType, id: number) {
+    const response = await fetch("/api/admin/submissions", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: recordType, id }),
     });
     if (response.ok) void load();
   }
@@ -150,7 +214,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
             Admin
           </h1>
           <p className="muted" style={{ marginBottom: 16 }}>
-            Sign in to view player, referrer, sponsor and volunteer submissions.
+            Sign in to view player, referrer, sponsor, volunteer and guardian submissions.
           </p>
           <label>
             Password
@@ -178,7 +242,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
           <div>
             <strong className="display">Academy admin</strong>
             <div className="muted" style={{ color: "#d7e6de" }}>
-              Player interest, referrals, sponsorship and volunteering
+              Player interest, referrals, sponsorship, volunteering and guardian registrations
             </div>
           </div>
           <button className="btn btn-ghost" type="button" onClick={onLogout}>
@@ -197,6 +261,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
                 <option value="referrer">Referrer</option>
                 <option value="sponsor">Supporter / sponsor</option>
                 <option value="volunteer">Volunteer coach / support staff</option>
+                <option value="guardian">Guardian registration</option>
               </select>
             </label>
             <label>
@@ -373,7 +438,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
         ) : null}
 
         {type === "all" || type === "volunteer" ? (
-          <section className="admin-table-wrap">
+          <section className="admin-table-wrap" style={{ marginBottom: 20 }}>
             <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
               Volunteer coach / support staff
             </h2>
@@ -417,9 +482,184 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
             )}
           </section>
         ) : null}
+
+        {type === "all" || type === "guardian" ? (
+          <section className="admin-table-wrap">
+            <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
+              Guardian registrations
+            </h2>
+            {guardians.length === 0 ? (
+              <p className="empty">No guardian registrations match these filters.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Received</th>
+                    <th>Player</th>
+                    <th>Guardian</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {guardians.map((row) => (
+                    <GuardianRegistrationRows
+                      key={row.id}
+                      row={row}
+                      open={openGuardianId === row.id}
+                      onToggle={() =>
+                        setOpenGuardianId((current) => (current === row.id ? null : row.id))
+                      }
+                      onStatus={(next) => void updateStatus("guardian", row.id, next)}
+                      onDelete={() => {
+                        if (window.confirm("Delete this guardian registration?")) {
+                          void deleteRecord("guardian", row.id);
+                        }
+                      }}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        ) : null}
       </main>
     </div>
   );
+}
+
+function GuardianRegistrationRows({
+  row,
+  open,
+  onToggle,
+  onStatus,
+  onDelete,
+}: {
+  row: GuardianRow;
+  open: boolean;
+  onToggle: () => void;
+  onStatus: (value: string) => void;
+  onDelete: () => void;
+}) {
+  return (
+    <>
+      <tr>
+        <td>{formatDate(row.created_at)}</td>
+        <td>
+          {row.player_full_name}
+          <div className="muted">{row.player_dob}</div>
+        </td>
+        <td>
+          {row.guardian_full_name}
+          <div className="muted">{row.guardian_relationship}</div>
+        </td>
+        <td>
+          {row.guardian_email}
+          <div>{row.guardian_phone}</div>
+        </td>
+        <td>
+          <StatusSelect value={row.status} onChange={onStatus} />
+        </td>
+        <td>
+          <button className="btn btn-dark admin-inline-btn" type="button" onClick={onToggle}>
+            {open ? "Hide details" : "View details"}
+          </button>
+        </td>
+      </tr>
+      {open ? (
+        <tr>
+          <td colSpan={6}>
+            <div className="guardian-details">
+              <DetailGroup title="Player">
+                <Detail label="Full name" value={row.player_full_name} />
+                <Detail label="Date of birth" value={row.player_dob} />
+                <Detail label="Home address" value={row.player_address} />
+                <Detail label="Postcode" value={row.player_postcode} />
+                <Detail label="School" value={row.player_school} />
+              </DetailGroup>
+              <DetailGroup title="Parent or guardian">
+                <Detail label="Full name" value={row.guardian_full_name} />
+                <Detail label="Relationship" value={row.guardian_relationship} />
+                <Detail label="Phone" value={row.guardian_phone} />
+                <Detail label="Email" value={row.guardian_email} />
+                <Detail label="Address if different" value={row.guardian_address} />
+                <Detail
+                  label="Parental responsibility"
+                  value={yesNo(row.parental_responsibility)}
+                />
+                <Detail label="Second guardian name" value={row.second_guardian_name} />
+                <Detail label="Second guardian relationship" value={row.second_guardian_relationship} />
+                <Detail label="Second guardian phone" value={row.second_guardian_phone} />
+                <Detail label="Second guardian email" value={row.second_guardian_email} />
+              </DetailGroup>
+              <DetailGroup title="Emergency contacts">
+                <Detail label="First contact name" value={row.emergency1_name} />
+                <Detail label="First contact relationship" value={row.emergency1_relationship} />
+                <Detail label="First contact phone" value={row.emergency1_phone} />
+                <Detail label="Second contact name" value={row.emergency2_name} />
+                <Detail label="Second contact relationship" value={row.emergency2_relationship} />
+                <Detail label="Second contact phone" value={row.emergency2_phone} />
+              </DetailGroup>
+              <DetailGroup title="Health and safety">
+                <Detail label="Medical conditions" value={healthValue(row.medical_conditions, row.medical_conditions_details)} />
+                <Detail label="Allergies" value={healthValue(row.allergies, row.allergies_details)} />
+                <Detail label="Medication" value={healthValue(row.medication, row.medication_details)} />
+                <Detail label="Brings medication to sessions" value={row.medication_brought} />
+                <Detail label="Asthma or an inhaler" value={healthValue(row.asthma_inhaler, row.asthma_inhaler_details)} />
+                <Detail label="Injuries in the last 12 months" value={healthValue(row.injuries_last_12_months, row.injuries_details)} />
+                <Detail label="Disabilities or additional needs" value={healthValue(row.additional_needs, row.additional_needs_details)} />
+                <Detail label="First aid and emergency services consent" value={yesNo(row.first_aid_consent)} />
+              </DetailGroup>
+              <DetailGroup title="Getting home and collection">
+                <Detail label="Allowed to travel home alone" value={row.travel_home_alone} />
+                <Detail label="People allowed to collect" value={row.collectors} />
+                <Detail label="Must not collect" value={row.must_not_collect} />
+                <Detail label="If nobody arrives" value={row.if_nobody_collects} />
+              </DetailGroup>
+              <DetailGroup title="Permissions">
+                <Detail label="Permission to take part" value={yesNo(row.take_part_consent)} />
+                <Detail label="Photo and video consent" value={yesNo(row.photo_video_consent)} />
+                <Detail label="Privacy notice read" value={yesNo(row.privacy_read)} />
+                <Detail label="Accuracy declaration" value={yesNo(row.accuracy_declaration)} />
+                <Detail label="Signature" value={row.signature_name} />
+                <Detail label="Submitted" value={formatDate(row.created_at)} />
+              </DetailGroup>
+              <button className="btn btn-dark admin-inline-btn" type="button" onClick={onDelete}>
+                Delete registration
+              </button>
+            </div>
+          </td>
+        </tr>
+      ) : null}
+    </>
+  );
+}
+
+function DetailGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      <dl>{children}</dl>
+    </section>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string | null | undefined }) {
+  return (
+    <>
+      <dt>{label}</dt>
+      <dd>{value || "—"}</dd>
+    </>
+  );
+}
+
+function yesNo(value: boolean) {
+  return value ? "Yes" : "No";
+}
+
+function healthValue(answer: string, details: string | null) {
+  return details ? `${answer}: ${details}` : answer;
 }
 
 function StatusSelect({

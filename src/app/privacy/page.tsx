@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Privacy notice | Chances Community Football Academy",
   description:
-    "How Chances Community Football Academy collects and uses personal details from interest forms in Sydenham (SE26) and Penge/Anerley (SE20).",
+    "How Chances Community Football Academy collects and uses personal details from interest forms and guardian registration in Sydenham (SE26) and Penge/Anerley (SE20).",
 };
 
 export default function PrivacyPage() {
@@ -61,12 +61,53 @@ export default function PrivacyPage() {
                 availability.
               </li>
             </ul>
+            <p>
+              When a player is joining, a parent or guardian may also complete a
+              private registration form. That form collects:
+            </p>
+            <ul>
+              <li>
+                <strong>Player:</strong> full name, date of birth, home address
+                and postcode, and optional school.
+              </li>
+              <li>
+                <strong>Parent or guardian:</strong> full name, relationship to
+                the player, phone, email, optional address if it is different
+                from the player&apos;s, confirmation of parental responsibility,
+                and optional second parent or guardian details.
+              </li>
+              <li>
+                <strong>Emergency contacts:</strong> names, relationships, and
+                phone numbers.
+              </li>
+              <li>
+                <strong>Health and safety:</strong> medical conditions,
+                allergies, medication, asthma or an inhaler, recent injuries,
+                and disabilities or additional needs. Health information is
+                sensitive information. We use it only to keep players safe.
+              </li>
+              <li>
+                <strong>Getting home and collection:</strong> whether the player
+                may travel home alone, who may collect them, anyone who must
+                not collect them, and what to do if nobody arrives.
+              </li>
+              <li>
+                <strong>Permissions:</strong> permission to take part, optional
+                photo and video consent, confirmation that the privacy notice
+                has been read, a declaration that the details are accurate, a
+                typed name as signature, and the date and time of submission.
+              </li>
+            </ul>
 
             <h2>Why we collect it</h2>
             <p>
-              We use these details to organise free football sessions, handle
-              referrals, arrange sponsorships, and coordinate volunteering. We
-              only ask for what we need to reply and run the academy.
+              We use interest form details to organise free football sessions,
+              handle referrals, arrange sponsorships, and coordinate
+              volunteering. We use guardian registration details to register a
+              player who is joining, contact their parent or guardian, keep the
+              player safe during sessions, and follow the collection
+              arrangements they give us. We only ask for what we need to reply
+              and run the academy.
             </p>
 
             <h2>Who we share it with</h2>
@@ -80,7 +121,10 @@ export default function PrivacyPage() {
             <p>
               We keep enquiries only as long as needed for the relevant 3-month
               block, or for as long as someone stays involved with the academy.
-              After that, we delete them.
+              We keep guardian registration details for as long as the player
+              is involved with the academy, and for a short time afterwards if
+              we still need them to answer a question about that player. After
+              that, we delete them.
             </p>
 
             <h2>Your rights</h2>

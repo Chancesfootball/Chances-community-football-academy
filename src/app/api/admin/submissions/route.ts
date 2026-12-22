@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/auth";
 import {
+  deleteSubmission,
+  listGuardianRegistrations,
   listPlayerSubmissions,
   listReferrerSubmissions,
   listSponsorSubmissions,
@@ -31,6 +33,8 @@ export async function GET(request: Request) {
     type === "all" || type === "sponsor" ? listSponsorSubmissions(statusFilter) : [];
   const volunteers =
     type === "all" || type === "volunteer" ? listVolunteerSubmissions(statusFilter) : [];
+  const guardians =
+    type === "all" || type === "guardian" ? listGuardianRegistrations(statusFilter) : [];
 
   return NextResponse.json({
     players: players.map((row) => ({
@@ -46,6 +50,15 @@ export async function GET(request: Request) {
     volunteers: volunteers.map((row) => ({
       ...row,
       consent: Boolean(row.consent),
+    })),
+    guardians: guardians.map((row) => ({
+      ...row,
+      parental_responsibility: Boolean(row.parental_responsibility),
+      first_aid_consent: Boolean(row.first_aid_consent),
+      take_part_consent: Boolean(row.take_part_consent),
+      photo_video_consent: Boolean(row.photo_video_consent),
+      privacy_read: Boolean(row.privacy_read),
+      accuracy_declaration: Boolean(row.accuracy_declaration),
     })),
   });
 }
@@ -71,6 +84,31 @@ export async function PATCH(request: Request) {
 
   const updated = updateSubmissionStatus(type, id, status);
   if (!updated) {
+    return NextResponse.json({ error: "Submission not found." }, { status: 404 });
+  }
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(request: Request) {
+  if (!(await isAdminRequest())) return unauthorised();
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  const input = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const type = parseSubmissionType(input.type);
+  const id = Number(input.id);
+
+  if (!type || !Number.isInteger(id) || id < 1) {
+    return NextResponse.json({ error: "Invalid delete request." }, { status: 400 });
+  }
+
+  const deleted = deleteSubmission(type, id);
+  if (!deleted) {
     return NextResponse.json({ error: "Submission not found." }, { status: 404 });
   }
   return NextResponse.json({ ok: true });

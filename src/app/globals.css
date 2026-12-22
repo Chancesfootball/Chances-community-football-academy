@@ -880,6 +880,91 @@ th {
   color: var(--muted);
 }
 
+.guardian-page h1 {
+  font-size: clamp(2.1rem, 7vw, 3.2rem);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.guardian-form {
+  display: grid;
+  gap: 22px;
+}
+
+.form-section {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.form-section legend {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0 6px;
+}
+
+.form-subhead {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+.yes-no {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.yes-no legend {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.health-block,
+.tick-row {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-inline-btn {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+}
+
+.guardian-details {
+  display: grid;
+  gap: 16px;
+}
+
+.guardian-details h3 {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.guardian-details dl {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.guardian-details dt {
+  font-weight: 800;
+}
+
+.guardian-details dd {
+  margin: 0;
+  color: var(--muted);
+}
+
 @media (min-width: 760px) {
   .nav-toggle {
     display: none;
@@ -933,6 +1018,10 @@ th {
 
   .form-grid.two,
   .package-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .yes-no .choice-grid {
     grid-template-columns: 1fr 1fr;
   }
 

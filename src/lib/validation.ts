@@ -8,12 +8,14 @@ import {
   SUBMISSION_STATUSES,
   SUBMISSION_TYPES,
   VOLUNTEER_ROLES,
+  YES_NO,
   type ExperienceLevel,
   type SessionTime,
   type SponsorPackage,
   type SubmissionStatus,
   type SubmissionType,
   type VolunteerRole,
+  type YesNo,
 } from "./constants";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -280,6 +282,302 @@ export function parseVolunteerPayload(body: unknown):
       roleInterest: roleInterest as VolunteerRole,
       background: background || null,
       availability,
+    },
+  };
+}
+
+function asYesNo(value: unknown): YesNo | "" {
+  const text = asString(value).toLowerCase();
+  return (YES_NO as readonly string[]).includes(text) ? (text as YesNo) : "";
+}
+
+function asBool(value: unknown) {
+  return value === true || value === "true" || value === "on" || value === "yes";
+}
+
+function ageFromDob(dob: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  const today = new Date();
+  let age = today.getUTCFullYear() - year;
+  const monthDiff = today.getUTCMonth() - (month - 1);
+  if (monthDiff < 0 || (monthDiff === 0 && today.getUTCDate() < day)) age -= 1;
+  return age;
+}
+
+function optionalContact(
+  errors: FieldErrors,
+  prefix: string,
+  name: string,
+  relationship: string,
+  phone: string,
+  email?: string
+) {
+  const filled = Boolean(name || relationship || phone || email);
+  if (!filled) return;
+  if (name.length < 2) errors[`${prefix}Name`] = "Please enter a full name, or leave this contact blank.";
+  if (relationship.length < 2) {
+    errors[`${prefix}Relationship`] = "Please enter the relationship, or leave this contact blank.";
+  }
+  if (!PHONE_RE.test(phone) || phone.replace(/\D/g, "").length < 10) {
+    errors[`${prefix}Phone`] = "Please enter a valid phone number, or leave this contact blank.";
+  }
+  if (email !== undefined && email && !EMAIL_RE.test(email)) {
+    errors[`${prefix}Email`] = "Please enter a valid email address, or leave this blank.";
+  }
+}
+
+function requireYesNoDetails(
+  errors: FieldErrors,
+  key: string,
+  answer: string,
+  details: string,
+  label: string,
+  detailsKey = `${key}Details`
+) {
+  if (!(YES_NO as readonly string[]).includes(answer)) {
+    errors[key] = `Please choose yes or no for ${label}.`;
+  }
+  if (answer === "yes" && details.length < 2) {
+    errors[detailsKey] = `Please give details, or choose no and write none.`;
+  }
+}
+
+export type GuardianRegistrationInput = {
+  playerFullName: string;
+  playerDob: string;
+  playerAddress: string;
+  playerPostcode: string;
+  playerSchool: string | null;
+  guardianFullName: string;
+  guardianRelationship: string;
+  guardianPhone: string;
+  guardianEmail: string;
+  guardianAddress: string | null;
+  secondGuardianName: string | null;
+  secondGuardianRelationship: string | null;
+  secondGuardianPhone: string | null;
+  secondGuardianEmail: string | null;
+  emergency1Name: string;
+  emergency1Relationship: string;
+  emergency1Phone: string;
+  emergency2Name: string | null;
+  emergency2Relationship: string | null;
+  emergency2Phone: string | null;
+  medicalConditions: YesNo;
+  medicalConditionsDetails: string | null;
+  allergies: YesNo;
+  allergiesDetails: string | null;
+  medication: YesNo;
+  medicationDetails: string | null;
+  medicationBrought: string | null;
+  asthmaInhaler: YesNo;
+  asthmaInhalerDetails: string | null;
+  injuriesLast12Months: YesNo;
+  injuriesDetails: string | null;
+  additionalNeeds: YesNo;
+  additionalNeedsDetails: string | null;
+  travelHomeAlone: YesNo;
+  collectors: string | null;
+  mustNotCollect: string | null;
+  ifNobodyCollects: string | null;
+  photoVideoConsent: boolean;
+  signatureName: string;
+};
+
+export function parseGuardianPayload(body: unknown):
+  | { ok: true; data: GuardianRegistrationInput }
+  | { ok: false; errors: FieldErrors } {
+  const input = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const errors: FieldErrors = {};
+
+  if (asString(input.website)) {
+    return { ok: false, errors: { form: "Unable to submit this form." } };
+  }
+
+  const playerFullName = clip(asString(input.playerFullName), 120);
+  const playerDob = clip(asString(input.playerDob), 10);
+  const playerAddress = clip(asString(input.playerAddress), 240);
+  const playerPostcode = clip(asString(input.playerPostcode).toUpperCase(), 12);
+  const playerSchool = clip(asString(input.playerSchool), 160);
+  const guardianFullName = clip(asString(input.guardianFullName), 120);
+  const guardianRelationship = clip(asString(input.guardianRelationship), 80);
+  const guardianPhone = clip(asString(input.guardianPhone), 20);
+  const guardianEmail = clip(asString(input.guardianEmail).toLowerCase(), 160);
+  const guardianAddress = clip(asString(input.guardianAddress), 240);
+  const secondGuardianName = clip(asString(input.secondGuardianName), 120);
+  const secondGuardianRelationship = clip(asString(input.secondGuardianRelationship), 80);
+  const secondGuardianPhone = clip(asString(input.secondGuardianPhone), 20);
+  const secondGuardianEmail = clip(asString(input.secondGuardianEmail).toLowerCase(), 160);
+  const emergency1Name = clip(asString(input.emergency1Name), 120);
+  const emergency1Relationship = clip(asString(input.emergency1Relationship), 80);
+  const emergency1Phone = clip(asString(input.emergency1Phone), 20);
+  const emergency2Name = clip(asString(input.emergency2Name), 120);
+  const emergency2Relationship = clip(asString(input.emergency2Relationship), 80);
+  const emergency2Phone = clip(asString(input.emergency2Phone), 20);
+  const medicalConditions = asYesNo(input.medicalConditions);
+  const medicalConditionsDetails = clip(asString(input.medicalConditionsDetails), 1000);
+  const allergies = asYesNo(input.allergies);
+  const allergiesDetails = clip(asString(input.allergiesDetails), 1000);
+  const medication = asYesNo(input.medication);
+  const medicationDetails = clip(asString(input.medicationDetails), 1000);
+  const medicationBrought = asString(input.medicationBrought).toLowerCase();
+  const asthmaInhaler = asYesNo(input.asthmaInhaler);
+  const asthmaInhalerDetails = clip(asString(input.asthmaInhalerDetails), 1000);
+  const injuriesLast12Months = asYesNo(input.injuriesLast12Months);
+  const injuriesDetails = clip(asString(input.injuriesDetails), 1000);
+  const additionalNeeds = asYesNo(input.additionalNeeds);
+  const additionalNeedsDetails = clip(asString(input.additionalNeedsDetails), 1000);
+  const travelHomeAlone = asYesNo(input.travelHomeAlone);
+  const collectors = clip(asString(input.collectors), 500);
+  const mustNotCollect = clip(asString(input.mustNotCollect), 500);
+  const ifNobodyCollects = clip(asString(input.ifNobodyCollects), 500);
+  const signatureName = clip(asString(input.signatureName), 120);
+
+  if (playerFullName.length < 2) errors.playerFullName = "Please enter the player's full name.";
+  const age = ageFromDob(playerDob);
+  if (age == null) errors.playerDob = "Please enter the player's date of birth.";
+  else if (age < 12 || age > 16) {
+    errors.playerDob = "This form is for players aged 12 to 16.";
+  }
+  if (playerAddress.length < 8) errors.playerAddress = "Please enter the player's home address.";
+  if (!POSTCODE_RE.test(playerPostcode)) {
+    errors.playerPostcode = "Please enter a valid postcode.";
+  }
+  if (guardianFullName.length < 2) errors.guardianFullName = "Please enter the parent or guardian's full name.";
+  if (guardianRelationship.length < 2) {
+    errors.guardianRelationship = "Please enter the relationship to the player.";
+  }
+  if (!PHONE_RE.test(guardianPhone) || guardianPhone.replace(/\D/g, "").length < 10) {
+    errors.guardianPhone = "Please enter a valid phone number.";
+  }
+  if (!EMAIL_RE.test(guardianEmail)) errors.guardianEmail = "Please enter a valid email address.";
+  if (!asBool(input.parentalResponsibility)) {
+    errors.parentalResponsibility = "Please confirm that you have parental responsibility for this player.";
+  }
+
+  optionalContact(
+    errors,
+    "secondGuardian",
+    secondGuardianName,
+    secondGuardianRelationship,
+    secondGuardianPhone,
+    secondGuardianEmail
+  );
+
+  if (emergency1Name.length < 2) errors.emergency1Name = "Please enter the first emergency contact's name.";
+  if (emergency1Relationship.length < 2) {
+    errors.emergency1Relationship = "Please enter the first emergency contact's relationship to the player.";
+  }
+  if (!PHONE_RE.test(emergency1Phone) || emergency1Phone.replace(/\D/g, "").length < 10) {
+    errors.emergency1Phone = "Please enter the first emergency contact's phone number.";
+  }
+  optionalContact(
+    errors,
+    "emergency2",
+    emergency2Name,
+    emergency2Relationship,
+    emergency2Phone
+  );
+
+  requireYesNoDetails(errors, "medicalConditions", medicalConditions, medicalConditionsDetails, "medical conditions");
+  requireYesNoDetails(errors, "allergies", allergies, allergiesDetails, "allergies");
+  requireYesNoDetails(errors, "medication", medication, medicationDetails, "medication");
+  if (medication === "yes" && medicationBrought !== "yes" && medicationBrought !== "no") {
+    errors.medicationBrought = "Please say whether the player brings this medication to sessions.";
+  }
+  requireYesNoDetails(errors, "asthmaInhaler", asthmaInhaler, asthmaInhalerDetails, "asthma or an inhaler");
+  requireYesNoDetails(
+    errors,
+    "injuriesLast12Months",
+    injuriesLast12Months,
+    injuriesDetails,
+    "injuries in the last 12 months",
+    "injuriesDetails"
+  );
+  requireYesNoDetails(errors, "additionalNeeds", additionalNeeds, additionalNeedsDetails, "disabilities or additional needs");
+
+  if (!asBool(input.firstAidConsent)) {
+    errors.firstAidConsent =
+      "Please confirm permission for first aid to be given and for emergency services to be contacted if needed.";
+  }
+  if (!(YES_NO as readonly string[]).includes(travelHomeAlone)) {
+    errors.travelHomeAlone = "Please say whether the player is allowed to travel home alone.";
+  }
+  if (travelHomeAlone === "no" && collectors.length < 2) {
+    errors.collectors = "Please name the people allowed to collect the player.";
+  }
+  if (!asBool(input.takePartConsent)) {
+    errors.takePartConsent = "Please confirm permission for the player to take part.";
+  }
+  if (!asBool(input.privacyRead)) {
+    errors.privacyRead = "Please confirm that you have read the privacy notice.";
+  }
+  if (!asBool(input.accuracyDeclaration)) {
+    errors.accuracyDeclaration = "Please confirm that the details are accurate.";
+  }
+  if (signatureName.length < 2) {
+    errors.signatureName = "Please type your full name as your signature.";
+  }
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  const detailsOrNone = (answer: YesNo, details: string) =>
+    answer === "yes" ? details : details || "None";
+
+  return {
+    ok: true,
+    data: {
+      playerFullName,
+      playerDob,
+      playerAddress,
+      playerPostcode,
+      playerSchool: playerSchool || null,
+      guardianFullName,
+      guardianRelationship,
+      guardianPhone,
+      guardianEmail,
+      guardianAddress: guardianAddress || null,
+      secondGuardianName: secondGuardianName || null,
+      secondGuardianRelationship: secondGuardianRelationship || null,
+      secondGuardianPhone: secondGuardianPhone || null,
+      secondGuardianEmail: secondGuardianEmail || null,
+      emergency1Name,
+      emergency1Relationship,
+      emergency1Phone,
+      emergency2Name: emergency2Name || null,
+      emergency2Relationship: emergency2Relationship || null,
+      emergency2Phone: emergency2Phone || null,
+      medicalConditions: medicalConditions as YesNo,
+      medicalConditionsDetails: detailsOrNone(medicalConditions as YesNo, medicalConditionsDetails),
+      allergies: allergies as YesNo,
+      allergiesDetails: detailsOrNone(allergies as YesNo, allergiesDetails),
+      medication: medication as YesNo,
+      medicationDetails: detailsOrNone(medication as YesNo, medicationDetails),
+      medicationBrought: medication === "yes" ? medicationBrought : "not applicable",
+      asthmaInhaler: asthmaInhaler as YesNo,
+      asthmaInhalerDetails: detailsOrNone(asthmaInhaler as YesNo, asthmaInhalerDetails),
+      injuriesLast12Months: injuriesLast12Months as YesNo,
+      injuriesDetails: detailsOrNone(injuriesLast12Months as YesNo, injuriesDetails),
+      additionalNeeds: additionalNeeds as YesNo,
+      additionalNeedsDetails: detailsOrNone(additionalNeeds as YesNo, additionalNeedsDetails),
+      travelHomeAlone: travelHomeAlone as YesNo,
+      collectors: travelHomeAlone === "no" ? collectors : collectors || null,
+      mustNotCollect: mustNotCollect || null,
+      ifNobodyCollects: ifNobodyCollects || null,
+      photoVideoConsent: asBool(input.photoVideoConsent),
+      signatureName,
     },
   };
 }

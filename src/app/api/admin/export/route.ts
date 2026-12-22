@@ -2,11 +2,13 @@ import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
 import {
+  listGuardianRegistrations,
   listPlayerSubmissions,
   listReferrerSubmissions,
   listSponsorSubmissions,
   listVolunteerSubmissions,
 } from "@/lib/db";
+import type { GuardianRegistration } from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -150,10 +152,16 @@ export async function GET(request: Request) {
     return csvResponse(csv, "volunteer-interest.csv");
   }
 
+  if (type === "guardian") {
+    const rows = listGuardianRegistrations(statusFilter);
+    return csvResponse(guardianCsv(rows), "guardian-registrations.csv");
+  }
+
   const players = listPlayerSubmissions(statusFilter);
   const referrers = listReferrerSubmissions(statusFilter);
   const sponsors = listSponsorSubmissions(statusFilter);
   const volunteers = listVolunteerSubmissions(statusFilter);
+  const guardians = listGuardianRegistrations(statusFilter);
   const csv = toCsv(
     [
       "record_type",
@@ -208,9 +216,122 @@ export async function GET(request: Request) {
         row.phone,
         `${row.role_interest}: ${row.availability}`,
       ]),
+      ...guardians.map((row) => [
+        "guardian",
+        row.id,
+        row.created_at,
+        row.status,
+        row.guardian_full_name,
+        row.guardian_email,
+        row.guardian_phone,
+        `Player ${row.player_full_name}`,
+      ]),
     ]
   );
   return csvResponse(csv, "all-submissions.csv");
+}
+
+function guardianCsv(rows: GuardianRegistration[]) {
+  return toCsv(
+    [
+      "id",
+      "created_at",
+      "status",
+      "player_full_name",
+      "player_dob",
+      "player_address",
+      "player_postcode",
+      "player_school",
+      "guardian_full_name",
+      "guardian_relationship",
+      "guardian_phone",
+      "guardian_email",
+      "guardian_address",
+      "parental_responsibility",
+      "second_guardian_name",
+      "second_guardian_relationship",
+      "second_guardian_phone",
+      "second_guardian_email",
+      "emergency1_name",
+      "emergency1_relationship",
+      "emergency1_phone",
+      "emergency2_name",
+      "emergency2_relationship",
+      "emergency2_phone",
+      "medical_conditions",
+      "medical_conditions_details",
+      "allergies",
+      "allergies_details",
+      "medication",
+      "medication_details",
+      "medication_brought",
+      "asthma_inhaler",
+      "asthma_inhaler_details",
+      "injuries_last_12_months",
+      "injuries_details",
+      "additional_needs",
+      "additional_needs_details",
+      "first_aid_consent",
+      "travel_home_alone",
+      "collectors",
+      "must_not_collect",
+      "if_nobody_collects",
+      "take_part_consent",
+      "photo_video_consent",
+      "privacy_read",
+      "accuracy_declaration",
+      "signature_name",
+    ],
+    rows.map((row) => [
+      row.id,
+      row.created_at,
+      row.status,
+      row.player_full_name,
+      row.player_dob,
+      row.player_address,
+      row.player_postcode,
+      row.player_school,
+      row.guardian_full_name,
+      row.guardian_relationship,
+      row.guardian_phone,
+      row.guardian_email,
+      row.guardian_address,
+      row.parental_responsibility ? "yes" : "no",
+      row.second_guardian_name,
+      row.second_guardian_relationship,
+      row.second_guardian_phone,
+      row.second_guardian_email,
+      row.emergency1_name,
+      row.emergency1_relationship,
+      row.emergency1_phone,
+      row.emergency2_name,
+      row.emergency2_relationship,
+      row.emergency2_phone,
+      row.medical_conditions,
+      row.medical_conditions_details,
+      row.allergies,
+      row.allergies_details,
+      row.medication,
+      row.medication_details,
+      row.medication_brought,
+      row.asthma_inhaler,
+      row.asthma_inhaler_details,
+      row.injuries_last_12_months,
+      row.injuries_details,
+      row.additional_needs,
+      row.additional_needs_details,
+      row.first_aid_consent ? "yes" : "no",
+      row.travel_home_alone,
+      row.collectors,
+      row.must_not_collect,
+      row.if_nobody_collects,
+      row.take_part_consent ? "yes" : "no",
+      row.photo_video_consent ? "yes" : "no",
+      row.privacy_read ? "yes" : "no",
+      row.accuracy_declaration ? "yes" : "no",
+      row.signature_name,
+    ])
+  );
 }
 
 function csvResponse(csv: string, filename: string) {

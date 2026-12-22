@@ -58,11 +58,62 @@ export type VolunteerSubmission = {
   consent: number;
 };
 
+export type GuardianRegistration = {
+  id: number;
+  created_at: string;
+  status: SubmissionStatus;
+  player_full_name: string;
+  player_dob: string;
+  player_address: string;
+  player_postcode: string;
+  player_school: string | null;
+  guardian_full_name: string;
+  guardian_relationship: string;
+  guardian_phone: string;
+  guardian_email: string;
+  guardian_address: string | null;
+  parental_responsibility: number;
+  second_guardian_name: string | null;
+  second_guardian_relationship: string | null;
+  second_guardian_phone: string | null;
+  second_guardian_email: string | null;
+  emergency1_name: string;
+  emergency1_relationship: string;
+  emergency1_phone: string;
+  emergency2_name: string | null;
+  emergency2_relationship: string | null;
+  emergency2_phone: string | null;
+  medical_conditions: string;
+  medical_conditions_details: string | null;
+  allergies: string;
+  allergies_details: string | null;
+  medication: string;
+  medication_details: string | null;
+  medication_brought: string | null;
+  asthma_inhaler: string;
+  asthma_inhaler_details: string | null;
+  injuries_last_12_months: string;
+  injuries_details: string | null;
+  additional_needs: string;
+  additional_needs_details: string | null;
+  first_aid_consent: number;
+  travel_home_alone: string;
+  collectors: string | null;
+  must_not_collect: string | null;
+  if_nobody_collects: string | null;
+  take_part_consent: number;
+  photo_video_consent: number;
+  privacy_read: number;
+  accuracy_declaration: number;
+  signature_name: string;
+};
+
 const STATUS_TABLES: Record<SubmissionType, string> = {
   player: "player_submissions",
   referrer: "referrer_submissions",
   sponsor: "sponsor_submissions",
   volunteer: "volunteer_submissions",
+  guardian: "guardian_registrations",
 };
 
 type GlobalDb = typeof globalThis & { __chancesDb?: Database.Database };
@@ -137,6 +188,56 @@ function openDatabase() {
       background TEXT,
       availability TEXT NOT NULL,
       consent INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS guardian_registrations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      player_full_name TEXT NOT NULL,
+      player_dob TEXT NOT NULL,
+      player_address TEXT NOT NULL,
+      player_postcode TEXT NOT NULL,
+      player_school TEXT,
+      guardian_full_name TEXT NOT NULL,
+      guardian_relationship TEXT NOT NULL,
+      guardian_phone TEXT NOT NULL,
+      guardian_email TEXT NOT NULL,
+      guardian_address TEXT,
+      parental_responsibility INTEGER NOT NULL,
+      second_guardian_name TEXT,
+      second_guardian_relationship TEXT,
+      second_guardian_phone TEXT,
+      second_guardian_email TEXT,
+      emergency1_name TEXT NOT NULL,
+      emergency1_relationship TEXT NOT NULL,
+      emergency1_phone TEXT NOT NULL,
+      emergency2_name TEXT,
+      emergency2_relationship TEXT,
+      emergency2_phone TEXT,
+      medical_conditions TEXT NOT NULL,
+      medical_conditions_details TEXT,
+      allergies TEXT NOT NULL,
+      allergies_details TEXT,
+      medication TEXT NOT NULL,
+      medication_details TEXT,
+      medication_brought TEXT,
+      asthma_inhaler TEXT NOT NULL,
+      asthma_inhaler_details TEXT,
+      injuries_last_12_months TEXT NOT NULL,
+      injuries_details TEXT,
+      additional_needs TEXT NOT NULL,
+      additional_needs_details TEXT,
+      first_aid_consent INTEGER NOT NULL,
+      travel_home_alone TEXT NOT NULL,
+      collectors TEXT,
+      must_not_collect TEXT,
+      if_nobody_collects TEXT,
+      take_part_consent INTEGER NOT NULL,
+      photo_video_consent INTEGER NOT NULL,
+      privacy_read INTEGER NOT NULL,
+      accuracy_declaration INTEGER NOT NULL,
+      signature_name TEXT NOT NULL
     );
   `);
   return db;
@@ -270,6 +371,110 @@ export function insertVolunteerSubmission(input: {
   return Number(result.lastInsertRowid);
 }
 
+export function insertGuardianRegistration(input: {
+  playerFullName: string;
+  playerDob: string;
+  playerAddress: string;
+  playerPostcode: string;
+  playerSchool: string | null;
+  guardianFullName: string;
+  guardianRelationship: string;
+  guardianPhone: string;
+  guardianEmail: string;
+  guardianAddress: string | null;
+  secondGuardianName: string | null;
+  secondGuardianRelationship: string | null;
+  secondGuardianPhone: string | null;
+  secondGuardianEmail: string | null;
+  emergency1Name: string;
+  emergency1Relationship: string;
+  emergency1Phone: string;
+  emergency2Name: string | null;
+  emergency2Relationship: string | null;
+  emergency2Phone: string | null;
+  medicalConditions: string;
+  medicalConditionsDetails: string | null;
+  allergies: string;
+  allergiesDetails: string | null;
+  medication: string;
+  medicationDetails: string | null;
+  medicationBrought: string | null;
+  asthmaInhaler: string;
+  asthmaInhalerDetails: string | null;
+  injuriesLast12Months: string;
+  injuriesDetails: string | null;
+  additionalNeeds: string;
+  additionalNeedsDetails: string | null;
+  travelHomeAlone: string;
+  collectors: string | null;
+  mustNotCollect: string | null;
+  ifNobodyCollects: string | null;
+  photoVideoConsent: boolean;
+  signatureName: string;
+}) {
+  const db = getDb();
+  const result = db
+    .prepare(
+      `INSERT INTO guardian_registrations (
+        created_at, status, player_full_name, player_dob, player_address, player_postcode,
+        player_school, guardian_full_name, guardian_relationship, guardian_phone, guardian_email,
+        guardian_address, parental_responsibility, second_guardian_name, second_guardian_relationship,
+        second_guardian_phone, second_guardian_email, emergency1_name, emergency1_relationship,
+        emergency1_phone, emergency2_name, emergency2_relationship, emergency2_phone,
+        medical_conditions, medical_conditions_details, allergies, allergies_details, medication,
+        medication_details, medication_brought, asthma_inhaler, asthma_inhaler_details,
+        injuries_last_12_months, injuries_details, additional_needs, additional_needs_details,
+        first_aid_consent, travel_home_alone, collectors, must_not_collect, if_nobody_collects,
+        take_part_consent, photo_video_consent, privacy_read, accuracy_declaration, signature_name
+      ) VALUES (
+        ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 1, ?, 1, 1, ?
+      )`
+    )
+    .run(
+      new Date().toISOString(),
+      input.playerFullName,
+      input.playerDob,
+      input.playerAddress,
+      input.playerPostcode,
+      input.playerSchool,
+      input.guardianFullName,
+      input.guardianRelationship,
+      input.guardianPhone,
+      input.guardianEmail,
+      input.guardianAddress,
+      input.secondGuardianName,
+      input.secondGuardianRelationship,
+      input.secondGuardianPhone,
+      input.secondGuardianEmail,
+      input.emergency1Name,
+      input.emergency1Relationship,
+      input.emergency1Phone,
+      input.emergency2Name,
+      input.emergency2Relationship,
+      input.emergency2Phone,
+      input.medicalConditions,
+      input.medicalConditionsDetails,
+      input.allergies,
+      input.allergiesDetails,
+      input.medication,
+      input.medicationDetails,
+      input.medicationBrought,
+      input.asthmaInhaler,
+      input.asthmaInhalerDetails,
+      input.injuriesLast12Months,
+      input.injuriesDetails,
+      input.additionalNeeds,
+      input.additionalNeedsDetails,
+      input.travelHomeAlone,
+      input.collectors,
+      input.mustNotCollect,
+      input.ifNobodyCollects,
+      input.photoVideoConsent ? 1 : 0,
+      input.signatureName
+    );
+  return Number(result.lastInsertRowid);
+}
+
 export function listPlayerSubmissions(status?: string) {
   const db = getDb();
   if (status && status !== "all") {
@@ -332,6 +537,29 @@ export function listVolunteerSubmissions(status?: string) {
       `SELECT * FROM volunteer_submissions ORDER BY datetime(created_at) DESC, id DESC`
     )
     .all() as VolunteerSubmission[];
+}
+
+export function listGuardianRegistrations(status?: string) {
+  const db = getDb();
+  if (status && status !== "all") {
+    return db
+      .prepare(
+        `SELECT * FROM guardian_registrations WHERE status = ? ORDER BY datetime(created_at) DESC, id DESC`
+      )
+      .all(status) as GuardianRegistration[];
+  }
+  return db
+    .prepare(
+      `SELECT * FROM guardian_registrations ORDER BY datetime(created_at) DESC, id DESC`
+    )
+    .all() as GuardianRegistration[];
+}
+
+export function deleteSubmission(type: SubmissionType, id: number) {
+  const db = getDb();
+  const table = STATUS_TABLES[type];
+  const result = db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(id);
+  return result.changes > 0;
 }
 
 export function updateSubmissionStatus(
