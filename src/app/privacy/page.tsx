@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Privacy notice | Chances Community Football Academy",
   description:
-    "How Chances Community Football Academy collects and uses personal details from interest forms, guardian registration, the player code of conduct, and player start and end forms in Sydenham (SE26) and Penge/Anerley (SE20).",
+    "How Chances Community Football Academy collects and uses personal details from interest forms, guardian registration, the player code of conduct, and player start and end forms in Sydenham, Penge and surrounding areas.",
 };
 
 export default function PrivacyPage() {
@@ -34,8 +34,8 @@ export default function PrivacyPage() {
             <h2>Who we are</h2>
             <p>
               {ACADEMY_NAME} offers free scholarship places and free weekly
-              football sessions for players aged 12–16 in Sydenham and
-              Penge/Anerley (SE26 and SE20), South East London.
+              football sessions for players aged 12–16 in Sydenham, Penge and
+              surrounding areas, South East London.
             </p>
 
             <h2>What we collect</h2>

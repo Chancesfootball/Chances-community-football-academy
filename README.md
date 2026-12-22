@@ -1,6 +1,6 @@
 # Chances Community Football Academy
 
-Public website and interest forms for free scholarship places and free weekly football training for 12–16s in Sydenham and Penge (SE26 / SE20, South East London).
+Public website and interest forms for free scholarship places and free weekly football training for 12–16s in Sydenham, Penge and surrounding areas, South East London.
 
 ## What this site does
 

@@ -221,8 +221,8 @@ p {
 }
 
 .hero h1 {
-  font-size: clamp(2.3rem, 9vw, 4.4rem);
-  max-width: 18ch;
+  font-size: clamp(2.1rem, 7.4vw, 3.8rem);
+  max-width: 16ch;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -497,10 +497,15 @@ p {
 .credentials h3 {
   font-size: 1.35rem;
   text-transform: uppercase;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
-.credential-strip {
+.credentials-lead {
+  margin: 0 0 12px;
+  font-weight: 800;
+}
+
+.credential-list {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -508,7 +513,7 @@ p {
   gap: 10px;
 }
 
-.credential-strip li {
+.credential-list li {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
@@ -1141,10 +1146,6 @@ th {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .credential-strip {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .form-grid.two,
   .package-grid {
     grid-template-columns: 1fr 1fr;
@@ -1172,16 +1173,10 @@ th {
   }
 
   .hero h1 {
-    max-width: 20ch;
+    max-width: 18ch;
   }
 
   .footer-grid {
     grid-template-columns: 1.4fr 1fr;
-  }
-}
-
-@media (min-width: 980px) {
-  .credential-strip {
-    grid-template-columns: repeat(4, 1fr);
   }
 }

@@ -3,11 +3,10 @@ import { PrivacyNote } from "@/components/PrivacyNote";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
-const CREDENTIALS = [
-  "FA Level 1 and UEFA C coaches",
-  "Enhanced DBS",
-  "FA Safeguarding",
-  "First Aid",
+const COACH_REQUIREMENTS = [
+  "Are FA Level 1 or UEFA C qualified as a minimum",
+  "Hold an Enhanced DBS check",
+  "Have completed FA Safeguarding",
 ] as const;
 
 const FAQS = [
@@ -17,7 +16,7 @@ const FAQS = [
   },
   {
     q: "Where do sessions take place?",
-    a: "In the SE26 and SE20 area, covering Sydenham and Penge. The venue is confirmed before each 3-month block.",
+    a: "In Sydenham, Penge and surrounding areas. The venue is confirmed before each 3-month block.",
   },
   {
     q: "How do the 3-month blocks work?",
@@ -43,10 +42,10 @@ export default function HomePage() {
       <main id="main">
         <section className="hero" id="top">
           <div className="wrap">
-            <p className="eyebrow">SE26 / SE20 · Sydenham &amp; Penge</p>
+            <p className="eyebrow">Sydenham, Penge and surrounding areas</p>
             <h1>
               Free scholarship places for <span className="nowrap">12–16s</span> in
-              SE26 &amp; SE20
+              Sydenham, Penge and surrounding areas
             </h1>
             <p className="hero-lead">
               Places and weekly 90-minute sessions are free. Players train in
@@ -88,7 +87,7 @@ export default function HomePage() {
               <article className="card">
                 <h3>For the community</h3>
                 <p className="muted">
-                  We want young people in Sydenham, Penge and nearby streets —
+                  We want young people in Sydenham, Penge and surrounding areas —
                   including kids from underprivileged backgrounds — to get
                   top-quality football coaching.
                 </p>
@@ -154,7 +153,8 @@ export default function HomePage() {
             <p className="section-intro">
               Structured training in 3-month blocks for players&apos; tactical
               and individual development. Scholarship places and weekly
-              90-minute sessions are free for ages 12–16 in SE26 and SE20.
+              90-minute sessions are free for ages 12–16 in Sydenham, Penge and
+              surrounding areas.
             </p>
             <div className="cards three-plain">
               <article className="card">
@@ -180,8 +180,9 @@ export default function HomePage() {
             </div>
             <div className="credentials">
               <h3>Coaching and safeguarding</h3>
-              <ul className="credential-strip">
-                {CREDENTIALS.map((item) => (
+              <p className="credentials-lead">All of our coaches:</p>
+              <ul className="credential-list">
+                {COACH_REQUIREMENTS.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
@@ -193,14 +194,15 @@ export default function HomePage() {
           <div className="wrap">
             <h2>Who it&apos;s for</h2>
             <p className="section-intro">
-              Free scholarship places for players aged 12–16 in SE26 and SE20.
+              Free scholarship places for players aged 12–16 in Sydenham, Penge
+              and surrounding areas.
             </p>
             <div className="cards two">
               <article className="card">
                 <h3>Ages 12–16</h3>
                 <p className="muted">
-                  For young people aged 12 to 16 in Sydenham, Penge and nearby
-                  SE26 / SE20 streets.
+                  For young people aged 12 to 16 in Sydenham, Penge and
+                  surrounding areas.
                 </p>
               </article>
               <article className="card">

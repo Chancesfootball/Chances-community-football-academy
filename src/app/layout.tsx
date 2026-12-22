@@ -16,9 +16,9 @@ const nunito = Nunito_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL?.trim() || "https://chancesacademy.co.uk"),
-  title: "Chances Community Football Academy | Free scholarship places for 12–16s in Sydenham (SE26) and Penge/Anerley (SE20)",
+  title: "Chances Community Football Academy | Free scholarship places for 12–16s in Sydenham, Penge and surrounding areas",
   description:
-    "Chances Community Football Academy offers free scholarship places and free weekly football coaching for ages 12–16 in Sydenham (SE26) and Penge/Anerley (SE20). Structured 3-month blocks, 90-minute sessions.",
+    "Chances Community Football Academy offers free scholarship places and free weekly football coaching for ages 12–16 in Sydenham, Penge and surrounding areas. Structured 3-month blocks, 90-minute sessions.",
   applicationName: "Chances Community Football Academy",
   robots: { index: true, follow: true },
   icons: { icon: "/favicon.svg" },

@@ -87,7 +87,7 @@ export function parsePlayerPayload(body: unknown):
     errors.playerAge = "Please choose an age between 12 and 16.";
   }
   if (!POSTCODE_RE.test(postcodeArea)) {
-    errors.postcodeArea = "Please enter a postcode area such as SE26 or SE20.";
+    errors.postcodeArea = "Please enter a postcode area.";
   }
   if (
     experienceRaw &&

@@ -248,7 +248,7 @@ function PlayerForm() {
         <Field
           label="Postcode area"
           error={errors.postcodeArea}
-          hint="e.g. SE26, SE20, or nearby"
+          hint="e.g. SE26 or a nearby area"
           required
         >
           <input

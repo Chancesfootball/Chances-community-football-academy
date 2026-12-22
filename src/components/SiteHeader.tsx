@@ -23,7 +23,7 @@ export function SiteHeader() {
           <BrandMark className="brand-mark" />
           <span className="brand-text">
             <strong>Chances Academy</strong>
-            <span>Sydenham &amp; Penge</span>
+            <span>Sydenham, Penge &amp; surrounding areas</span>
           </span>
         </a>
         <button
