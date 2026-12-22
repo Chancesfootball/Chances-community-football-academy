@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Privacy notice | Chances Community Football Academy",
   description:
-    "How Chances Community Football Academy collects and uses personal details from interest forms, guardian registration, and the player code of conduct in Sydenham (SE26) and Penge/Anerley (SE20).",
+    "How Chances Community Football Academy collects and uses personal details from interest forms, guardian registration, the player code of conduct, and player start and end forms in Sydenham (SE26) and Penge/Anerley (SE20).",
 };
 
 export default function PrivacyPage() {
@@ -33,9 +33,9 @@ export default function PrivacyPage() {
 
             <h2>Who we are</h2>
             <p>
-              {ACADEMY_NAME} runs free weekly football sessions for players aged
-              12–16 in Sydenham and Penge/Anerley (SE26 and SE20), South East
-              London.
+              {ACADEMY_NAME} offers free scholarship places and free weekly
+              football sessions for players aged 12–16 in Sydenham and
+              Penge/Anerley (SE26 and SE20), South East London.
             </p>
 
             <h2>What we collect</h2>
@@ -114,17 +114,48 @@ export default function PrivacyPage() {
                 and optional confirmation that they have also read the code.
               </li>
             </ul>
+            <p>
+              Players may also complete a private start form and a private end
+              form for a 3-month block. Those forms collect:
+            </p>
+            <ul>
+              <li>
+                <strong>Both forms:</strong> full name, date of birth or age,
+                the 3-month block, and self-ratings from 1 to 5 for passing,
+                dribbling, shooting, defending, understanding the game,
+                confidence, teamwork, communication, listening, effort,
+                resilience, respect, and pride in getting better. The date and
+                time of submission are recorded automatically.
+              </li>
+              <li>
+                <strong>Start form:</strong> favourite position, favourite team
+                or player, how long they have played football, what they enjoy,
+                what they want to improve, their goals for the block, optional
+                interests outside football, and anything optional they would
+                like coaches to know.
+              </li>
+              <li>
+                <strong>End form:</strong> what they improved most, what they
+                enjoyed, whether they reached their goals, what they would like
+                to work on next, how the sessions helped them on and off the
+                pitch, whether they would like to continue, and optional
+                feedback.
+              </li>
+            </ul>
 
             <h2>Why we collect it</h2>
             <p>
-              We use interest form details to organise free football sessions,
-              handle referrals, arrange sponsorships, and coordinate
-              volunteering. We use guardian registration details to register a
-              player who is joining, contact their parent or guardian, keep the
-              player safe during sessions, and follow the collection
-              arrangements they give us. We use code of conduct details to
-              record that a player has read the code and agreed to follow it.
-              We only ask for what we need to reply and run the academy.
+              We use interest form details to organise free scholarship places
+              and football sessions, handle referrals, arrange sponsorships, and
+              coordinate volunteering. We use guardian registration details to
+              register a player who is joining, contact their parent or
+              guardian, keep the player safe during sessions, and follow the
+              collection arrangements they give us. We use code of conduct
+              details to record that a player has read the code and agreed to
+              follow it. We use start and end form details to get to know a
+              player and to compare their own scores from the start of a block
+              with the end of that block. We only ask for what we need to reply
+              and run the academy.
             </p>
 
             <h2>Who we share it with</h2>
@@ -141,8 +172,9 @@ export default function PrivacyPage() {
               We keep guardian registration details for as long as the player
               is involved with the academy, and for a short time afterwards if
               we still need them to answer a question about that player. We
-              keep code of conduct forms for as long as the player is involved
-              with the academy. After that, we delete them.
+              keep code of conduct forms, and player start and end forms, for
+              as long as the player is involved with the academy. After that,
+              we delete them.
             </p>
 
             <h2>Your rights</h2>

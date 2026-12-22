@@ -4,12 +4,20 @@ import { toCsv } from "@/lib/csv";
 import {
   listCodeOfConductSubmissions,
   listGuardianRegistrations,
+  listPlayerEndSubmissions,
+  listPlayerStartSubmissions,
   listPlayerSubmissions,
   listReferrerSubmissions,
   listSponsorSubmissions,
   listVolunteerSubmissions,
 } from "@/lib/db";
-import type { CodeOfConductSubmission, GuardianRegistration } from "@/lib/db";
+import type {
+  CodeOfConductSubmission,
+  GuardianRegistration,
+  PlayerEndSubmission,
+  PlayerStartSubmission,
+} from "@/lib/db";
+import { PLAYER_RATING_QUESTIONS } from "@/lib/constants";
 
 export const runtime = "nodejs";
 
@@ -163,12 +171,24 @@ export async function GET(request: Request) {
     return csvResponse(conductCsv(rows), "code-of-conduct.csv");
   }
 
+  if (type === "start") {
+    const rows = listPlayerStartSubmissions(statusFilter);
+    return csvResponse(startCsv(rows), "player-start.csv");
+  }
+
+  if (type === "end") {
+    const rows = listPlayerEndSubmissions(statusFilter);
+    return csvResponse(endCsv(rows), "player-end.csv");
+  }
+
   const players = listPlayerSubmissions(statusFilter);
   const referrers = listReferrerSubmissions(statusFilter);
   const sponsors = listSponsorSubmissions(statusFilter);
   const volunteers = listVolunteerSubmissions(statusFilter);
   const guardians = listGuardianRegistrations(statusFilter);
   const conduct = listCodeOfConductSubmissions(statusFilter);
+  const starts = listPlayerStartSubmissions(statusFilter);
+  const ends = listPlayerEndSubmissions(statusFilter);
   const csv = toCsv(
     [
       "record_type",
@@ -242,6 +262,26 @@ export async function GET(request: Request) {
         "",
         "",
         `Code of conduct signed by ${row.signature_name}`,
+      ]),
+      ...starts.map((row) => [
+        "start",
+        row.id,
+        row.created_at,
+        row.status,
+        row.player_full_name,
+        "",
+        "",
+        `Start form for ${row.block_name}`,
+      ]),
+      ...ends.map((row) => [
+        "end",
+        row.id,
+        row.created_at,
+        row.status,
+        row.player_full_name,
+        "",
+        "",
+        `End form for ${row.block_name}`,
       ]),
     ]
   );
@@ -368,6 +408,7 @@ function conductCsv(rows: CodeOfConductSubmission[]) {
       "read_principles",
       "read_respect",
       "read_safety",
+      "read_talking",
       "read_if_not_followed",
       "agree_to_follow",
       "signature_name",
@@ -389,11 +430,92 @@ function conductCsv(rows: CodeOfConductSubmission[]) {
       row.read_principles ? "yes" : "no",
       row.read_respect ? "yes" : "no",
       row.read_safety ? "yes" : "no",
+      row.read_talking ? "yes" : "no",
       row.read_if_not_followed ? "yes" : "no",
       row.agree_to_follow ? "yes" : "no",
       row.signature_name,
       row.guardian_name,
       row.guardian_read ? "yes" : "no",
+    ])
+  );
+}
+
+function startCsv(rows: PlayerStartSubmission[]) {
+  return toCsv(
+    [
+      "id",
+      "created_at",
+      "status",
+      "player_full_name",
+      "player_dob",
+      "player_age",
+      "block_name",
+      "favourite_position",
+      "favourite_team_or_player",
+      "time_played",
+      "enjoys",
+      "wants_to_improve",
+      "goals",
+      "interests_outside",
+      ...PLAYER_RATING_QUESTIONS.map((question) => question.column),
+      "coaches_note",
+    ],
+    rows.map((row) => [
+      row.id,
+      row.created_at,
+      row.status,
+      row.player_full_name,
+      row.player_dob,
+      row.player_age,
+      row.block_name,
+      row.favourite_position,
+      row.favourite_team_or_player,
+      row.time_played,
+      row.enjoys,
+      row.wants_to_improve,
+      row.goals,
+      row.interests_outside,
+      ...PLAYER_RATING_QUESTIONS.map((question) => row[question.column]),
+      row.coaches_note,
+    ])
+  );
+}
+
+function endCsv(rows: PlayerEndSubmission[]) {
+  return toCsv(
+    [
+      "id",
+      "created_at",
+      "status",
+      "player_full_name",
+      "player_dob",
+      "player_age",
+      "block_name",
+      ...PLAYER_RATING_QUESTIONS.map((question) => question.column),
+      "improved_most",
+      "enjoyed",
+      "reached_goals",
+      "work_on_next",
+      "sessions_helped",
+      "wants_to_continue",
+      "feedback",
+    ],
+    rows.map((row) => [
+      row.id,
+      row.created_at,
+      row.status,
+      row.player_full_name,
+      row.player_dob,
+      row.player_age,
+      row.block_name,
+      ...PLAYER_RATING_QUESTIONS.map((question) => row[question.column]),
+      row.improved_most,
+      row.enjoyed,
+      row.reached_goals,
+      row.work_on_next,
+      row.sessions_helped,
+      row.wants_to_continue,
+      row.feedback,
     ])
   );
 }

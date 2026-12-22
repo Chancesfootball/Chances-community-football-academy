@@ -4,6 +4,8 @@ import {
   deleteSubmission,
   listCodeOfConductSubmissions,
   listGuardianRegistrations,
+  listPlayerEndSubmissions,
+  listPlayerStartSubmissions,
   listPlayerSubmissions,
   listReferrerSubmissions,
   listSponsorSubmissions,
@@ -38,6 +40,14 @@ export async function GET(request: Request) {
     type === "all" || type === "guardian" ? listGuardianRegistrations(statusFilter) : [];
   const conduct =
     type === "all" || type === "conduct" ? listCodeOfConductSubmissions(statusFilter) : [];
+  const starts =
+    type === "all" || type === "start" ? listPlayerStartSubmissions(statusFilter) : [];
+  const ends =
+    type === "all" || type === "end" ? listPlayerEndSubmissions(statusFilter) : [];
+  const progressStarts =
+    type === "all" || type === "start" || type === "end" ? listPlayerStartSubmissions() : [];
+  const progressEnds =
+    type === "all" || type === "start" || type === "end" ? listPlayerEndSubmissions() : [];
 
   return NextResponse.json({
     players: players.map((row) => ({
@@ -73,10 +83,15 @@ export async function GET(request: Request) {
       read_principles: Boolean(row.read_principles),
       read_respect: Boolean(row.read_respect),
       read_safety: Boolean(row.read_safety),
+      read_talking: Boolean(row.read_talking),
       read_if_not_followed: Boolean(row.read_if_not_followed),
       agree_to_follow: Boolean(row.agree_to_follow),
       guardian_read: Boolean(row.guardian_read),
     })),
+    starts,
+    ends,
+    progressStarts,
+    progressEnds,
   });
 }
 

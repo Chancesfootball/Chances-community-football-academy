@@ -4,7 +4,6 @@ import { useState } from "react";
 import { BrandMark } from "./BrandMark";
 
 const LINKS = [
-  { href: "/#mission", label: "Our mission" },
   { href: "/#why", label: "Why we do this" },
   { href: "/#how", label: "How it works" },
   { href: "/#sessions", label: "Sessions" },

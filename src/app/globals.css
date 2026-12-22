@@ -989,6 +989,77 @@ th {
   color: var(--muted);
 }
 
+.conduct-section p + p {
+  margin-top: 10px;
+}
+
+.rating-block {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.rating-block legend {
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body), sans-serif;
+}
+
+.rating-options,
+.choice-row {
+  display: grid;
+  gap: 8px;
+}
+
+.rating-options label,
+.choice-row label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: white;
+}
+
+.progress-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 16px;
+}
+
+.progress-card h3 {
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.change-up {
+  color: #1d6b3a;
+  font-weight: 800;
+}
+
+.change-down {
+  color: #8a3b12;
+  font-weight: 800;
+}
+
+@media (min-width: 760px) {
+  .rating-options {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .choice-row {
+    grid-template-columns: repeat(3, max-content);
+  }
+}
+
 @media (min-width: 760px) {
   .nav-toggle {
     display: none;

@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { SUBMISSION_STATUSES } from "@/lib/constants";
+import { AdminProgress, ratingSummary, type EndRow, type StartRow } from "./AdminProgress";
 
 type PlayerRow = {
   id: number;
@@ -120,6 +121,7 @@ type ConductRow = {
   read_principles: boolean;
   read_respect: boolean;
   read_safety: boolean;
+  read_talking: boolean;
   read_if_not_followed: boolean;
   agree_to_follow: boolean;
   signature_name: string;
@@ -127,7 +129,15 @@ type ConductRow = {
   guardian_read: boolean;
 };
 
-type RecordType = "player" | "referrer" | "sponsor" | "volunteer" | "guardian" | "conduct";
+type RecordType =
+  | "player"
+  | "referrer"
+  | "sponsor"
+  | "volunteer"
+  | "guardian"
+  | "conduct"
+  | "start"
+  | "end";
 
 export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: boolean }) {
   const [authenticated, setAuthenticated] = useState(initiallyAuthenticated);
@@ -141,8 +151,14 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
   const [volunteers, setVolunteers] = useState<VolunteerRow[]>([]);
   const [guardians, setGuardians] = useState<GuardianRow[]>([]);
   const [conduct, setConduct] = useState<ConductRow[]>([]);
+  const [starts, setStarts] = useState<StartRow[]>([]);
+  const [ends, setEnds] = useState<EndRow[]>([]);
+  const [progressStarts, setProgressStarts] = useState<StartRow[]>([]);
+  const [progressEnds, setProgressEnds] = useState<EndRow[]>([]);
   const [openGuardianId, setOpenGuardianId] = useState<number | null>(null);
   const [openConductId, setOpenConductId] = useState<number | null>(null);
+  const [openStartId, setOpenStartId] = useState<number | null>(null);
+  const [openEndId, setOpenEndId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -169,6 +185,10 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
       setVolunteers(data.volunteers ?? []);
       setGuardians(data.guardians ?? []);
       setConduct(data.conduct ?? []);
+      setStarts(data.starts ?? []);
+      setEnds(data.ends ?? []);
+      setProgressStarts(data.progressStarts ?? []);
+      setProgressEnds(data.progressEnds ?? []);
     } catch {
       setError("Could not load submissions.");
     } finally {
@@ -206,8 +226,14 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
     setVolunteers([]);
     setGuardians([]);
     setConduct([]);
+    setStarts([]);
+    setEnds([]);
+    setProgressStarts([]);
+    setProgressEnds([]);
     setOpenGuardianId(null);
     setOpenConductId(null);
+    setOpenStartId(null);
+    setOpenEndId(null);
   }
 
   async function updateStatus(recordType: RecordType, id: number, nextStatus: string) {
@@ -241,7 +267,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
             Admin
           </h1>
           <p className="muted" style={{ marginBottom: 16 }}>
-            Sign in to view player, referrer, sponsor, volunteer, guardian and code of conduct submissions.
+            Sign in to view player, referrer, sponsor, volunteer, guardian, code of conduct, and player start and end submissions.
           </p>
           <label>
             Password
@@ -269,7 +295,7 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
           <div>
             <strong className="display">Academy admin</strong>
             <div className="muted" style={{ color: "#d7e6de" }}>
-              Player interest, referrals, sponsorship, volunteering, guardian registrations and codes of conduct
+              Player interest, referrals, sponsorship, volunteering, guardian registrations, codes of conduct, and player progress
             </div>
           </div>
           <button className="btn btn-ghost" type="button" onClick={onLogout}>
@@ -290,6 +316,8 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
                 <option value="volunteer">Volunteer coach / support staff</option>
                 <option value="guardian">Guardian registration</option>
                 <option value="conduct">Code of conduct</option>
+                <option value="start">Player start form</option>
+                <option value="end">Player end form</option>
               </select>
             </label>
             <label>
@@ -553,6 +581,115 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
           </section>
         ) : null}
 
+        {type === "all" || type === "start" || type === "end" ? (
+          <AdminProgress starts={progressStarts} ends={progressEnds} />
+        ) : null}
+
+        {type === "all" || type === "start" ? (
+          <section className="admin-table-wrap" style={{ marginBottom: 20 }}>
+            <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
+              Player start forms
+            </h2>
+            {starts.length === 0 ? (
+              <p className="empty">No player start forms match these filters.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Received</th>
+                    <th>Player</th>
+                    <th>Block</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {starts.map((row) => (
+                    <ProgressRows
+                      key={row.id}
+                      title="Start form"
+                      row={row}
+                      open={openStartId === row.id}
+                      onToggle={() =>
+                        setOpenStartId((current) => (current === row.id ? null : row.id))
+                      }
+                      onStatus={(next) => void updateStatus("start", row.id, next)}
+                      onDelete={() => {
+                        if (window.confirm("Delete this player start form?")) {
+                          void deleteRecord("start", row.id);
+                        }
+                      }}
+                      details={[
+                        ["Favourite position", row.favourite_position],
+                        ["Favourite team or player", row.favourite_team_or_player],
+                        ["How long played", row.time_played],
+                        ["Enjoys", row.enjoys],
+                        ["Wants to improve", row.wants_to_improve],
+                        ["Goals", row.goals],
+                        ["Interests outside football", row.interests_outside],
+                        ["Ratings", ratingSummary(row)],
+                        ["Note for coaches", row.coaches_note],
+                      ]}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        ) : null}
+
+        {type === "all" || type === "end" ? (
+          <section className="admin-table-wrap" style={{ marginBottom: 20 }}>
+            <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
+              Player end forms
+            </h2>
+            {ends.length === 0 ? (
+              <p className="empty">No player end forms match these filters.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Received</th>
+                    <th>Player</th>
+                    <th>Block</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ends.map((row) => (
+                    <ProgressRows
+                      key={row.id}
+                      title="End form"
+                      row={row}
+                      open={openEndId === row.id}
+                      onToggle={() =>
+                        setOpenEndId((current) => (current === row.id ? null : row.id))
+                      }
+                      onStatus={(next) => void updateStatus("end", row.id, next)}
+                      onDelete={() => {
+                        if (window.confirm("Delete this player end form?")) {
+                          void deleteRecord("end", row.id);
+                        }
+                      }}
+                      details={[
+                        ["Ratings", ratingSummary(row)],
+                        ["Improved most", row.improved_most],
+                        ["Enjoyed", row.enjoyed],
+                        ["Reached goals", row.reached_goals],
+                        ["Work on next", row.work_on_next],
+                        ["How sessions helped", row.sessions_helped],
+                        ["Would like to continue", row.wants_to_continue],
+                        ["Feedback", row.feedback],
+                      ]}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        ) : null}
+
         {type === "all" || type === "conduct" ? (
           <section className="admin-table-wrap">
             <h2 className="display" style={{ padding: "16px 16px 0", fontSize: "1.4rem" }}>
@@ -596,6 +733,68 @@ export function AdminApp({ initiallyAuthenticated }: { initiallyAuthenticated: b
         ) : null}
       </main>
     </div>
+  );
+}
+
+function ProgressRows({
+  title,
+  row,
+  open,
+  onToggle,
+  onStatus,
+  onDelete,
+  details,
+}: {
+  title: string;
+  row: StartRow | EndRow;
+  open: boolean;
+  onToggle: () => void;
+  onStatus: (value: string) => void;
+  onDelete: () => void;
+  details: Array<[string, string | null]>;
+}) {
+  return (
+    <>
+      <tr>
+        <td>{formatDate(row.created_at)}</td>
+        <td>
+          {row.player_full_name}
+          <div className="muted">
+            {row.player_dob || (row.player_age != null ? `Age ${row.player_age}` : "Date of birth not given")}
+          </div>
+        </td>
+        <td>{row.block_name}</td>
+        <td>
+          <StatusSelect value={row.status} onChange={onStatus} />
+        </td>
+        <td>
+          <button className="btn btn-dark admin-inline-btn" type="button" onClick={onToggle}>
+            {open ? "Hide details" : "View details"}
+          </button>
+        </td>
+      </tr>
+      {open ? (
+        <tr>
+          <td colSpan={5}>
+            <div className="guardian-details">
+              <DetailGroup title={title}>
+                <Detail label="Full name" value={row.player_full_name} />
+                <Detail label="Date of birth" value={row.player_dob} />
+                <Detail label="Age" value={row.player_age == null ? null : String(row.player_age)} />
+                <Detail label="Block" value={row.block_name} />
+                <Detail label="Submitted" value={formatDate(row.created_at)} />
+                {details.map(([label, value]) => (
+                  <Detail key={label} label={label} value={value} />
+                ))}
+              </DetailGroup>
+              <button className="btn btn-dark admin-inline-btn" type="button" onClick={onDelete}>
+                Delete submission
+              </button>
+            </div>
+          </td>
+        </tr>
+      ) : null}
+    </>
   );
 }
 
@@ -651,6 +850,7 @@ function ConductRows({
                 <Detail label="Principles" value={yesNo(row.read_principles)} />
                 <Detail label="Respect and inclusion" value={yesNo(row.read_respect)} />
                 <Detail label="Safety" value={yesNo(row.read_safety)} />
+                <Detail label="Talking to us" value={yesNo(row.read_talking)} />
                 <Detail label="If the code is not followed" value={yesNo(row.read_if_not_followed)} />
                 <Detail label="Agreed to follow the code" value={yesNo(row.agree_to_follow)} />
               </DetailGroup>

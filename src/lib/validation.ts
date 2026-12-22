@@ -1,8 +1,12 @@
 import {
   ENQUIRY_TYPES,
   EXPERIENCE_LEVELS,
+  CONTINUE_CHOICES,
+  GOAL_OUTCOMES,
   LEGACY_ENQUIRY_TYPES,
+  LEGACY_SPONSOR_PACKAGES,
   PLAYER_AGES,
+  PLAYER_RATING_QUESTIONS,
   SESSION_TIMES,
   SPONSOR_PACKAGES,
   SUBMISSION_STATUSES,
@@ -200,7 +204,10 @@ export function parseSponsorPayload(body: unknown):
   if (phone && (!PHONE_RE.test(phone) || phone.replace(/\D/g, "").length < 10)) {
     errors.phone = "Please enter a valid phone number, or leave this blank.";
   }
-  if (!(SPONSOR_PACKAGES as readonly string[]).includes(packageType)) {
+  if (
+    !(SPONSOR_PACKAGES as readonly string[]).includes(packageType) &&
+    !(LEGACY_SPONSOR_PACKAGES as readonly string[]).includes(packageType)
+  ) {
     errors.packageType = "Please choose how you would like to support.";
   }
   if (packageType === "Sponsor multiple blocks") {
@@ -640,6 +647,7 @@ export function parseCodeOfConductPayload(body: unknown):
     ["readPrinciples", "Please confirm that you have read the principles section."],
     ["readRespect", "Please confirm that you have read the respect and inclusion section."],
     ["readSafety", "Please confirm that you have read the safety section."],
+    ["readTalking", "Please confirm that you have read the talking to us section."],
     ["readIfNotFollowed", "Please confirm that you have read what happens if the code is not followed."],
   ];
   for (const [key, message] of sectionChecks) {
@@ -669,6 +677,196 @@ export function parseCodeOfConductPayload(body: unknown):
       guardianName: guardianName || null,
       guardianRead,
       signatureName,
+    },
+  };
+}
+
+export type PlayerRatingValues = Record<
+  (typeof PLAYER_RATING_QUESTIONS)[number]["column"],
+  number
+>;
+
+export type PlayerStartInput = {
+  playerFullName: string;
+  playerDob: string | null;
+  playerAge: number | null;
+  blockName: string;
+  favouritePosition: string;
+  favouriteTeamOrPlayer: string;
+  timePlayed: string;
+  enjoys: string;
+  wantsToImprove: string;
+  goals: string;
+  interestsOutside: string | null;
+  ratings: PlayerRatingValues;
+  coachesNote: string | null;
+};
+
+export type PlayerEndInput = {
+  playerFullName: string;
+  playerDob: string | null;
+  playerAge: number | null;
+  blockName: string;
+  ratings: PlayerRatingValues;
+  improvedMost: string;
+  enjoyed: string;
+  reachedGoals: string;
+  workOnNext: string;
+  sessionsHelped: string;
+  wantsToContinue: string;
+  feedback: string | null;
+};
+
+function parsePlayerIdentity(input: Record<string, unknown>, errors: FieldErrors) {
+  const playerFullName = clip(asString(input.playerFullName), 120);
+  const playerDob = clip(asString(input.playerDob), 10);
+  const playerAgeRaw = asString(String(input.playerAge ?? ""));
+  const playerAge = playerAgeRaw ? Number(playerAgeRaw) : null;
+  const blockName = clip(asString(input.blockName), 80);
+
+  if (playerFullName.length < 2) errors.playerFullName = "Please enter your full name.";
+
+  const ageFromDate = playerDob ? ageFromDob(playerDob) : null;
+  if (playerDob && ageFromDate == null) {
+    errors.playerDob = "Please enter a valid date of birth, or leave it blank and enter an age.";
+  } else if (ageFromDate != null && (ageFromDate < 12 || ageFromDate > 16)) {
+    errors.playerDob = "This form is for players aged 12 to 16.";
+  }
+
+  if (playerAgeRaw && (!Number.isInteger(playerAge) || (playerAge ?? 0) < 12 || (playerAge ?? 0) > 16)) {
+    errors.playerAge = "Please choose an age between 12 and 16, or leave it blank and enter a date of birth.";
+  }
+
+  if (!playerDob && !playerAgeRaw) {
+    errors.playerDob = "Please enter your date of birth or age.";
+    errors.playerAge = "Please enter your date of birth or age.";
+  }
+
+  if (ageFromDate != null && playerAge != null && ageFromDate !== playerAge) {
+    errors.playerAge = "Please check that the age matches the date of birth.";
+  }
+
+  if (blockName.length < 2) {
+    errors.blockName = "Please enter the 3-month block you are starting or finishing.";
+  }
+
+  return {
+    playerFullName,
+    playerDob: playerDob || null,
+    playerAge: playerAge ?? ageFromDate,
+    blockName,
+  };
+}
+
+function parseRatings(input: Record<string, unknown>, errors: FieldErrors): PlayerRatingValues {
+  const ratings = {} as PlayerRatingValues;
+  for (const question of PLAYER_RATING_QUESTIONS) {
+    const value = Number(input[question.id]);
+    if (!Number.isInteger(value) || value < 1 || value > 5) {
+      errors[question.id] = `Please choose a score from 1 to 5 for ${question.label.toLowerCase()}.`;
+    } else {
+      ratings[question.column] = value;
+    }
+  }
+  return ratings;
+}
+
+export function parsePlayerStartPayload(body: unknown):
+  | { ok: true; data: PlayerStartInput }
+  | { ok: false; errors: FieldErrors } {
+  const input = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const errors: FieldErrors = {};
+
+  if (asString(input.website)) {
+    return { ok: false, errors: { form: "Unable to submit this form." } };
+  }
+
+  const identity = parsePlayerIdentity(input, errors);
+  const favouritePosition = clip(asString(input.favouritePosition), 80);
+  const favouriteTeamOrPlayer = clip(asString(input.favouriteTeamOrPlayer), 120);
+  const timePlayed = clip(asString(input.timePlayed), 80);
+  const enjoys = clip(asString(input.enjoys), 1000);
+  const wantsToImprove = clip(asString(input.wantsToImprove), 1000);
+  const goals = clip(asString(input.goals), 1000);
+  const interestsOutside = clip(asString(input.interestsOutside), 1000);
+  const coachesNote = clip(asString(input.coachesNote), 1000);
+  const ratings = parseRatings(input, errors);
+
+  if (favouritePosition.length < 2) errors.favouritePosition = "Please tell us your favourite position.";
+  if (favouriteTeamOrPlayer.length < 2) {
+    errors.favouriteTeamOrPlayer = "Please tell us your favourite team or player.";
+  }
+  if (timePlayed.length < 2) errors.timePlayed = "Please tell us how long you have played football.";
+  if (enjoys.length < 2) errors.enjoys = "Please tell us what you enjoy about football.";
+  if (wantsToImprove.length < 2) errors.wantsToImprove = "Please tell us what you want to improve.";
+  if (goals.length < 2) errors.goals = "Please tell us your goals for this block.";
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  return {
+    ok: true,
+    data: {
+      ...identity,
+      favouritePosition,
+      favouriteTeamOrPlayer,
+      timePlayed,
+      enjoys,
+      wantsToImprove,
+      goals,
+      interestsOutside: interestsOutside || null,
+      ratings,
+      coachesNote: coachesNote || null,
+    },
+  };
+}
+
+export function parsePlayerEndPayload(body: unknown):
+  | { ok: true; data: PlayerEndInput }
+  | { ok: false; errors: FieldErrors } {
+  const input = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const errors: FieldErrors = {};
+
+  if (asString(input.website)) {
+    return { ok: false, errors: { form: "Unable to submit this form." } };
+  }
+
+  const identity = parsePlayerIdentity(input, errors);
+  const ratings = parseRatings(input, errors);
+  const improvedMost = clip(asString(input.improvedMost), 1000);
+  const enjoyed = clip(asString(input.enjoyed), 1000);
+  const reachedGoals = asString(input.reachedGoals).toLowerCase();
+  const workOnNext = clip(asString(input.workOnNext), 1000);
+  const sessionsHelped = clip(asString(input.sessionsHelped), 1000);
+  const wantsToContinue = asString(input.wantsToContinue).toLowerCase();
+  const feedback = clip(asString(input.feedback), 1000);
+
+  if (improvedMost.length < 2) errors.improvedMost = "Please tell us what you improved most.";
+  if (enjoyed.length < 2) errors.enjoyed = "Please tell us what you enjoyed.";
+  if (!(GOAL_OUTCOMES as readonly string[]).includes(reachedGoals)) {
+    errors.reachedGoals = "Please say whether you reached your goals.";
+  }
+  if (workOnNext.length < 2) errors.workOnNext = "Please tell us what you would like to work on next.";
+  if (sessionsHelped.length < 2) {
+    errors.sessionsHelped = "Please tell us how the sessions helped you on and off the pitch.";
+  }
+  if (!(CONTINUE_CHOICES as readonly string[]).includes(wantsToContinue)) {
+    errors.wantsToContinue = "Please say whether you would like to continue.";
+  }
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  return {
+    ok: true,
+    data: {
+      ...identity,
+      ratings,
+      improvedMost,
+      enjoyed,
+      reachedGoals,
+      workOnNext,
+      sessionsHelped,
+      wantsToContinue,
+      feedback: feedback || null,
     },
   };
 }

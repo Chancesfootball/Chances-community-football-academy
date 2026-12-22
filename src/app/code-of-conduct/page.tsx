@@ -34,7 +34,9 @@ export default function CodeOfConductPage() {
               {CODE_OF_CONDUCT_SECTIONS.map((section) => (
                 <article className="conduct-section" key={section.id}>
                   <h2>{section.title}</h2>
-                  <p>{section.body}</p>
+                  {section.body.split("\n\n").map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
                 </article>
               ))}
             </div>

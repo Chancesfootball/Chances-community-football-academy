@@ -123,6 +123,7 @@ export type CodeOfConductSubmission = {
   read_principles: number;
   read_respect: number;
   read_safety: number;
+  read_talking: number;
   read_if_not_followed: number;
   agree_to_follow: number;
   signature_name: string;
@@ -137,6 +138,59 @@ const STATUS_TABLES: Record<SubmissionType, string> = {
   volunteer: "volunteer_submissions",
   guardian: "guardian_registrations",
   conduct: "code_of_conduct_submissions",
+  start: "player_start_submissions",
+  end: "player_end_submissions",
+};
+
+export type PlayerRatings = {
+  rating_passing: number;
+  rating_dribbling: number;
+  rating_shooting: number;
+  rating_defending: number;
+  rating_understanding: number;
+  rating_confidence: number;
+  rating_teamwork: number;
+  rating_communication: number;
+  rating_listening: number;
+  rating_effort: number;
+  rating_resilience: number;
+  rating_respect: number;
+  rating_pride: number;
+};
+
+export type PlayerStartSubmission = PlayerRatings & {
+  id: number;
+  created_at: string;
+  status: SubmissionStatus;
+  player_full_name: string;
+  player_dob: string | null;
+  player_age: number | null;
+  block_name: string;
+  favourite_position: string;
+  favourite_team_or_player: string;
+  time_played: string;
+  enjoys: string;
+  wants_to_improve: string;
+  goals: string;
+  interests_outside: string | null;
+  coaches_note: string | null;
+};
+
+export type PlayerEndSubmission = PlayerRatings & {
+  id: number;
+  created_at: string;
+  status: SubmissionStatus;
+  player_full_name: string;
+  player_dob: string | null;
+  player_age: number | null;
+  block_name: string;
+  improved_most: string;
+  enjoyed: string;
+  reached_goals: string;
+  work_on_next: string;
+  sessions_helped: string;
+  wants_to_continue: string;
+  feedback: string | null;
 };
 
 type GlobalDb = typeof globalThis & { __chancesDb?: Database.Database };
@@ -278,14 +332,89 @@ function openDatabase() {
       read_principles INTEGER NOT NULL,
       read_respect INTEGER NOT NULL,
       read_safety INTEGER NOT NULL,
+      read_talking INTEGER NOT NULL DEFAULT 0,
       read_if_not_followed INTEGER NOT NULL,
       agree_to_follow INTEGER NOT NULL,
       signature_name TEXT NOT NULL,
       guardian_name TEXT,
       guardian_read INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS player_start_submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      player_full_name TEXT NOT NULL,
+      player_dob TEXT,
+      player_age INTEGER,
+      block_name TEXT NOT NULL,
+      favourite_position TEXT NOT NULL,
+      favourite_team_or_player TEXT NOT NULL,
+      time_played TEXT NOT NULL,
+      enjoys TEXT NOT NULL,
+      wants_to_improve TEXT NOT NULL,
+      goals TEXT NOT NULL,
+      interests_outside TEXT,
+      rating_passing INTEGER NOT NULL,
+      rating_dribbling INTEGER NOT NULL,
+      rating_shooting INTEGER NOT NULL,
+      rating_defending INTEGER NOT NULL,
+      rating_understanding INTEGER NOT NULL,
+      rating_confidence INTEGER NOT NULL,
+      rating_teamwork INTEGER NOT NULL,
+      rating_communication INTEGER NOT NULL,
+      rating_listening INTEGER NOT NULL,
+      rating_effort INTEGER NOT NULL,
+      rating_resilience INTEGER NOT NULL,
+      rating_respect INTEGER NOT NULL,
+      rating_pride INTEGER NOT NULL,
+      coaches_note TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS player_end_submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      player_full_name TEXT NOT NULL,
+      player_dob TEXT,
+      player_age INTEGER,
+      block_name TEXT NOT NULL,
+      rating_passing INTEGER NOT NULL,
+      rating_dribbling INTEGER NOT NULL,
+      rating_shooting INTEGER NOT NULL,
+      rating_defending INTEGER NOT NULL,
+      rating_understanding INTEGER NOT NULL,
+      rating_confidence INTEGER NOT NULL,
+      rating_teamwork INTEGER NOT NULL,
+      rating_communication INTEGER NOT NULL,
+      rating_listening INTEGER NOT NULL,
+      rating_effort INTEGER NOT NULL,
+      rating_resilience INTEGER NOT NULL,
+      rating_respect INTEGER NOT NULL,
+      rating_pride INTEGER NOT NULL,
+      improved_most TEXT NOT NULL,
+      enjoyed TEXT NOT NULL,
+      reached_goals TEXT NOT NULL,
+      work_on_next TEXT NOT NULL,
+      sessions_helped TEXT NOT NULL,
+      wants_to_continue TEXT NOT NULL,
+      feedback TEXT
+    );
   `);
+  ensureColumn(db, "code_of_conduct_submissions", "read_talking", "INTEGER NOT NULL DEFAULT 0");
   return db;
+}
+
+function ensureColumn(
+  db: Database.Database,
+  table: string,
+  column: string,
+  definition: string
+) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!columns.some((item) => item.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
 }
 
 export function getDb() {
@@ -598,9 +727,9 @@ export function insertCodeOfConductSubmission(input: {
       `INSERT INTO code_of_conduct_submissions (
         created_at, status, player_full_name, player_dob, player_age,
         read_commitment, read_attendance, read_behaviour, read_attitude, read_teamwork,
-        read_principles, read_respect, read_safety, read_if_not_followed, agree_to_follow,
+        read_principles, read_respect, read_safety, read_talking, read_if_not_followed, agree_to_follow,
         signature_name, guardian_name, guardian_read
-      ) VALUES (?, 'new', ?, ?, ?, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ?, ?, ?)`
+      ) VALUES (?, 'new', ?, ?, ?, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ?, ?, ?)`
     )
     .run(
       new Date().toISOString(),
@@ -644,6 +773,168 @@ export function listCodeOfConductSubmissions(status?: string) {
       `SELECT * FROM code_of_conduct_submissions ORDER BY datetime(created_at) DESC, id DESC`
     )
     .all() as CodeOfConductSubmission[];
+}
+
+const RATING_COLUMNS = [
+  "rating_passing",
+  "rating_dribbling",
+  "rating_shooting",
+  "rating_defending",
+  "rating_understanding",
+  "rating_confidence",
+  "rating_teamwork",
+  "rating_communication",
+  "rating_listening",
+  "rating_effort",
+  "rating_resilience",
+  "rating_respect",
+  "rating_pride",
+] as const;
+
+export function insertPlayerStartSubmission(input: {
+  playerFullName: string;
+  playerDob: string | null;
+  playerAge: number | null;
+  blockName: string;
+  favouritePosition: string;
+  favouriteTeamOrPlayer: string;
+  timePlayed: string;
+  enjoys: string;
+  wantsToImprove: string;
+  goals: string;
+  interestsOutside: string | null;
+  ratings: Record<(typeof RATING_COLUMNS)[number], number>;
+  coachesNote: string | null;
+}) {
+  const db = getDb();
+  const result = db
+    .prepare(
+      `INSERT INTO player_start_submissions (
+        created_at, status, player_full_name, player_dob, player_age, block_name,
+        favourite_position, favourite_team_or_player, time_played, enjoys, wants_to_improve,
+        goals, interests_outside, rating_passing, rating_dribbling, rating_shooting,
+        rating_defending, rating_understanding, rating_confidence, rating_teamwork,
+        rating_communication, rating_listening, rating_effort, rating_resilience,
+        rating_respect, rating_pride, coaches_note
+      ) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      new Date().toISOString(),
+      input.playerFullName,
+      input.playerDob,
+      input.playerAge,
+      input.blockName,
+      input.favouritePosition,
+      input.favouriteTeamOrPlayer,
+      input.timePlayed,
+      input.enjoys,
+      input.wantsToImprove,
+      input.goals,
+      input.interestsOutside,
+      input.ratings.rating_passing,
+      input.ratings.rating_dribbling,
+      input.ratings.rating_shooting,
+      input.ratings.rating_defending,
+      input.ratings.rating_understanding,
+      input.ratings.rating_confidence,
+      input.ratings.rating_teamwork,
+      input.ratings.rating_communication,
+      input.ratings.rating_listening,
+      input.ratings.rating_effort,
+      input.ratings.rating_resilience,
+      input.ratings.rating_respect,
+      input.ratings.rating_pride,
+      input.coachesNote
+    );
+  return Number(result.lastInsertRowid);
+}
+
+export function insertPlayerEndSubmission(input: {
+  playerFullName: string;
+  playerDob: string | null;
+  playerAge: number | null;
+  blockName: string;
+  ratings: Record<(typeof RATING_COLUMNS)[number], number>;
+  improvedMost: string;
+  enjoyed: string;
+  reachedGoals: string;
+  workOnNext: string;
+  sessionsHelped: string;
+  wantsToContinue: string;
+  feedback: string | null;
+}) {
+  const db = getDb();
+  const result = db
+    .prepare(
+      `INSERT INTO player_end_submissions (
+        created_at, status, player_full_name, player_dob, player_age, block_name,
+        rating_passing, rating_dribbling, rating_shooting, rating_defending,
+        rating_understanding, rating_confidence, rating_teamwork, rating_communication,
+        rating_listening, rating_effort, rating_resilience, rating_respect, rating_pride,
+        improved_most, enjoyed, reached_goals, work_on_next, sessions_helped,
+        wants_to_continue, feedback
+      ) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      new Date().toISOString(),
+      input.playerFullName,
+      input.playerDob,
+      input.playerAge,
+      input.blockName,
+      input.ratings.rating_passing,
+      input.ratings.rating_dribbling,
+      input.ratings.rating_shooting,
+      input.ratings.rating_defending,
+      input.ratings.rating_understanding,
+      input.ratings.rating_confidence,
+      input.ratings.rating_teamwork,
+      input.ratings.rating_communication,
+      input.ratings.rating_listening,
+      input.ratings.rating_effort,
+      input.ratings.rating_resilience,
+      input.ratings.rating_respect,
+      input.ratings.rating_pride,
+      input.improvedMost,
+      input.enjoyed,
+      input.reachedGoals,
+      input.workOnNext,
+      input.sessionsHelped,
+      input.wantsToContinue,
+      input.feedback
+    );
+  return Number(result.lastInsertRowid);
+}
+
+export function listPlayerStartSubmissions(status?: string) {
+  const db = getDb();
+  if (status && status !== "all") {
+    return db
+      .prepare(
+        `SELECT * FROM player_start_submissions WHERE status = ? ORDER BY datetime(created_at) DESC, id DESC`
+      )
+      .all(status) as PlayerStartSubmission[];
+  }
+  return db
+    .prepare(
+      `SELECT * FROM player_start_submissions ORDER BY datetime(created_at) DESC, id DESC`
+    )
+    .all() as PlayerStartSubmission[];
+}
+
+export function listPlayerEndSubmissions(status?: string) {
+  const db = getDb();
+  if (status && status !== "all") {
+    return db
+      .prepare(
+        `SELECT * FROM player_end_submissions WHERE status = ? ORDER BY datetime(created_at) DESC, id DESC`
+      )
+      .all(status) as PlayerEndSubmission[];
+  }
+  return db
+    .prepare(
+      `SELECT * FROM player_end_submissions ORDER BY datetime(created_at) DESC, id DESC`
+    )
+    .all() as PlayerEndSubmission[];
 }
 
 export function deleteSubmission(type: SubmissionType, id: number) {

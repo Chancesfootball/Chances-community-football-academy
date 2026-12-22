@@ -1,19 +1,21 @@
 # Chances Community Football Academy
 
-Public website and interest forms for free weekly football training for 12–16s in Sydenham and Penge (SE26 / SE20, South East London).
+Public website and interest forms for free scholarship places and free weekly football training for 12–16s in Sydenham and Penge (SE26 / SE20, South East London).
 
 ## What this site does
 
 - Mobile-first public pages covering the programme and FAQs
 - Player / parent interest form
 - Referrer form
-- Supporter / sponsor form, including £100 kit, £240 3-month block, and £1,500 pitch hire packages
+- Supporter / sponsor form, including £100 kit, £240 scholarship for a 3-month block, and £1,500 pitch hire packages
 - Volunteer coach / support staff form
 - SQLite persistence for every submission
 - Optional email alerts for every new enquiry
 - UK GDPR privacy notice at `/privacy`
 - Private guardian registration form at `/guardian-registration` (not linked from public pages)
 - Private player code of conduct at `/code-of-conduct` (not linked from public pages)
+- Private player start form at `/player-start` (not linked from public pages)
+- Private player end form at `/player-end` (not linked from public pages)
 - Password-protected `/admin` view with filters and CSV export
 
 ## Local setup

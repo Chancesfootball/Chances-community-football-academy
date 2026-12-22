@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 const FAQS = [
   {
     q: "Does it cost anything?",
-    a: "No. Sessions are free for players aged 12–16.",
+    a: "No. Scholarship places and sessions are free for players aged 12–16.",
   },
   {
     q: "Where do sessions take place?",
@@ -14,7 +14,7 @@ const FAQS = [
   },
   {
     q: "How do the 3-month blocks work?",
-    a: "Players enrol for one 3-month block at a time. Each block is structured training for tactical and individual development, with one 90-minute session each week.",
+    a: "Players take up a free scholarship place for one 3-month block at a time. Each block is structured training for tactical and individual development, with one 90-minute session each week.",
   },
   {
     q: "What happens in a weekly session?",
@@ -38,12 +38,12 @@ export default function HomePage() {
           <div className="wrap">
             <p className="eyebrow">SE26 / SE20 · Sydenham &amp; Penge</p>
             <h1>
-              Free football training for <span className="nowrap">12–16s</span> in
+              Free scholarship places for <span className="nowrap">12–16s</span> in
               SE26 &amp; SE20
             </h1>
             <p className="hero-lead">
-              Free weekly 90-minute sessions in structured 3-month blocks, for
-              players&apos; tactical and individual development.
+              Places and weekly 90-minute sessions are free. Players train in
+              structured 3-month blocks, for tactical and individual development.
             </p>
             <div className="hero-actions">
               <a className="btn btn-gold" href="#register">
@@ -56,7 +56,7 @@ export default function HomePage() {
             <ul className="hero-points">
               <li>
                 <span className="dot" />
-                Free weekly 90-minute sessions
+                Free scholarship places
               </li>
               <li>
                 <span className="dot" />
@@ -67,21 +67,6 @@ export default function HomePage() {
                 Structured 3-month blocks
               </li>
             </ul>
-          </div>
-        </section>
-
-        <section className="section section-alt" id="mission">
-          <div className="wrap">
-            <h2>Our mission</h2>
-            <blockquote className="mission-statement">
-              <p>
-                Our mission is to bring quality football coaching to
-                underprivileged children and to use football to help them develop
-                strong character. We teach self-development, encourage them to
-                take pride in getting better for its own sake, and help them
-                build social skills.
-              </p>
-            </blockquote>
           </div>
         </section>
 
@@ -124,7 +109,8 @@ export default function HomePage() {
           <div className="wrap">
             <h2>How it works</h2>
             <p className="section-intro">
-              Register, join a 3-month block, then train once a week.
+              Register interest, take up a free scholarship place for a 3-month
+              block, then train once a week.
             </p>
             <div className="steps">
               <article className="step">
@@ -137,10 +123,10 @@ export default function HomePage() {
               </article>
               <article className="step">
                 <div className="step-num">2</div>
-                <h3>Join a 3-month block</h3>
+                <h3>Take up a scholarship place</h3>
                 <p className="muted">
-                  Places are confirmed before each structured 3-month block
-                  starts.
+                  Free scholarship places are confirmed before each structured
+                  3-month block starts.
                 </p>
               </article>
               <article className="step">
@@ -160,14 +146,15 @@ export default function HomePage() {
             <h2>Sessions &amp; 3-month blocks</h2>
             <p className="section-intro">
               Structured training in 3-month blocks for players&apos; tactical
-              and individual development. Weekly 90-minute sessions, free for
-              ages 12–16 in SE26 and SE20.
+              and individual development. Scholarship places and weekly
+              90-minute sessions are free for ages 12–16 in SE26 and SE20.
             </p>
             <div className="cards three-plain">
               <article className="card">
-                <h3>3-month blocks</h3>
+                <h3>Free scholarship places</h3>
                 <p className="muted">
-                  Players enrol for one structured 3-month block at a time.
+                  Each place in a structured 3-month block is free. Players take
+                  up one block at a time.
                 </p>
               </article>
               <article className="card">
@@ -191,7 +178,7 @@ export default function HomePage() {
           <div className="wrap">
             <h2>Who it&apos;s for</h2>
             <p className="section-intro">
-              Free weekly training for players aged 12–16 in SE26 and SE20.
+              Free scholarship places for players aged 12–16 in SE26 and SE20.
             </p>
             <div className="cards two">
               <article className="card">
@@ -204,8 +191,9 @@ export default function HomePage() {
               <article className="card">
                 <h3>What players get</h3>
                 <p className="muted">
-                  Structured 3-month blocks with one free 90-minute session each
-                  week, focused on tactical and individual development.
+                  A free scholarship place in a structured 3-month block, with
+                  one free 90-minute session each week, focused on tactical and
+                  individual development.
                 </p>
               </article>
             </div>
@@ -244,8 +232,8 @@ export default function HomePage() {
           <div className="wrap">
             <h2>Support, sponsor or volunteer</h2>
             <p className="section-intro">
-              Help keep sessions free with kit, a player&apos;s block or pitch
-              hire, or give your time as a coach or support staff.
+              Help keep sessions free with kit, a player&apos;s scholarship or
+              pitch hire, or give your time as a coach or support staff.
             </p>
             <PrivacyNote />
             <SupportForms />

@@ -14,6 +14,7 @@ const sectionFields = {
   principles: "readPrinciples",
   respect: "readRespect",
   safety: "readSafety",
+  talking: "readTalking",
   ifNotFollowed: "readIfNotFollowed",
 } as const;
 
@@ -26,6 +27,7 @@ const sectionConfirmations = {
   principles: "I have read the principles section.",
   respect: "I have read the respect and inclusion section.",
   safety: "I have read the safety section.",
+  talking: "I have read the talking to us section.",
   ifNotFollowed: "I have read what happens if the code is not followed.",
 } as const;
 
@@ -41,6 +43,7 @@ const emptyForm = {
   readPrinciples: false,
   readRespect: false,
   readSafety: false,
+  readTalking: false,
   readIfNotFollowed: false,
   agreeToFollow: false,
   signatureName: "",
